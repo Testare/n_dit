@@ -4,6 +4,7 @@ use charmi::CharmiImage;
 use crossterm::style::{ContentStyle, Stylize};
 use game_core::card::NO_OP_ACTION_ID;
 use game_core::node::{InNode, Node, NodeBattleIntelligence, NodeOp};
+use game_core::op::tutorial::TutorialIndicatorName;
 use game_core::op::CoreOps;
 use game_core::player::{ForPlayer, Player};
 use getset::CopyGetters;
@@ -282,6 +283,7 @@ pub fn create_node_ui(
                                     title_bar_right.spawn((
                                         ForPlayer(player),
                                         ReadyButton,
+                                        TutorialIndicatorName("ready_button".to_string()),
                                         ButtonUiBundle::new("Ready", ContentStyle::new().blue()),
                                         MouseEventTtyDisabled,
                                         ContextActions::new(player, &[res_button_context_actions.start()]),

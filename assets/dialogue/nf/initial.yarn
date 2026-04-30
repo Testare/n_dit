@@ -38,6 +38,7 @@ Superphreak: Welcome to your first databattle. Here your programs duke it out wi
     -> `click on upper access point`
     Superphreak: Upload this program `indicates slingshot`
     -> `click slingshot`
+    <<tutorial_indicate "ready_button">>
     Superphreak: Alright. Let's get this battle started. `indicates Begin Databattle button`
     -> `click Begin Databattle`
     Superphreak: All of your programs move and execute commands first. And then all of the enemy programs get their chance.

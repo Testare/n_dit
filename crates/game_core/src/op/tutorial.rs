@@ -15,6 +15,7 @@ impl Plugin for TutorialPlugin {
             .register_type::<Tutorial>()
             .register_type::<TutorialState>()
             .register_type::<TutorialId>()
+            .register_type::<TutorialIndicatorName>()
             .add_event::<TutorialIndication>()
             .add_systems(PreUpdate, sys_add_tutorial_commands_to_player)
             ;
@@ -37,6 +38,12 @@ pub struct TutorialState(Vec<String>);
 #[type_path = "game_core::tutorial"]
 #[reflect(Component)]
 pub struct InTutorial(Entity);
+
+impl InTutorial {
+    pub fn tutorial_entity(&self) -> Entity {
+        self.0
+    }
+}
 
 #[derive(Component, Debug, Reflect)]
 #[relationship_target(relationship=InTutorial)]
@@ -61,6 +68,16 @@ impl TutorialId {
 
 #[derive(Debug, Event)]
 pub struct TutorialIndication(pub Entity);
+
+/// Marker component for dynamically-spawned UI entities that cannot carry [`TutorialId`] at
+/// spawn time (because the Tutorial entity ID isn't known yet). When a player enters a tutorial
+/// node, `sys_add_tutorial_ui_flags_on_tutorial_entered` reads these and creates the appropriate
+/// `TutorialId(name, tutorial_entity)` components. Left in place after attachment so the system
+/// works correctly if the player re-enters the node.
+#[derive(Component, Debug, Reflect)]
+#[type_path = "game_core::tutorial"]
+#[reflect(Component)]
+pub struct TutorialIndicatorName(pub String);
 
 
 pub trait TutorialOp: Op + Sized {

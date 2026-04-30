@@ -2,7 +2,10 @@ use bevy::{
     asset::io::embedded::GetAssetServer, render::render_resource::{AsBindGroup, ShaderRef}
 };
 use charmi::{MaterialCh, MaterialChPlugin};
-use game_core::op::tutorial::TutorialIndication;
+use game_core::{
+    op::tutorial::{InTutorial, TutorialId, TutorialIndication, TutorialIndicatorName},
+    player::ForPlayer,
+};
 
 use crate::prelude::*;
 
@@ -45,11 +48,33 @@ impl MaterialCh for TutorialIndicator {
     }
 }
 
-/// TODO: When a player enters a tutorial node, attach `TutorialId(name, tutorial_entity)` to the
-/// relevant UI entities (access points, curios, etc.) so that `tutorial_indicate` yarn commands
-/// can resolve them at runtime. The tutorial entity comes from `InTutorial` on the player.
-/// This should probably live in NF rather than here.
-fn sys_add_tutorial_ui_flags_on_tutorial_entered() {
+fn sys_add_tutorial_ui_flags_on_tutorial_entered(
+    mut commands: Commands,
+    q_new_players: Query<(Entity, &InTutorial), Added<InTutorial>>,
+    q_all_players: Query<(Entity, &InTutorial)>,
+    q_all_ui_entities: Query<(Entity, &TutorialIndicatorName, &ForPlayer)>,
+    q_new_ui_entities: Query<(Entity, &TutorialIndicatorName, &ForPlayer), Added<TutorialIndicatorName>>,
+) {
+    // Player just entered a tutorial: attach TutorialId to all existing indicator entities.
+    for (player_entity, in_tutorial) in q_new_players.iter() {
+        let tutorial_entity = in_tutorial.tutorial_entity();
+        for (ui_entity, TutorialIndicatorName(name), _) in q_all_ui_entities
+            .iter()
+            .filter(|(_, _, fp)| fp.0 == player_entity)
+        {
+            commands
+                .entity(ui_entity)
+                .insert(TutorialId::new(name.clone(), tutorial_entity));
+        }
+    }
+    // UI entity spawned while player is already in a tutorial: attach TutorialId immediately.
+    for (ui_entity, TutorialIndicatorName(name), &ForPlayer(player_entity)) in q_new_ui_entities.iter() {
+        if let Some((_, in_tutorial)) = q_all_players.iter().find(|(e, _)| *e == player_entity) {
+            commands
+                .entity(ui_entity)
+                .insert(TutorialId::new(name.clone(), in_tutorial.tutorial_entity()));
+        }
+    }
 }
 
 fn sys_react_to_tutorial_indication_events(
