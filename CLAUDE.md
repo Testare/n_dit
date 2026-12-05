@@ -51,12 +51,9 @@ Game logic runs through ordered Bevy system sets defined in `NDitCoreSet`:
 - **bevy_yarnspinner** — Dialog/narrative system
 - **charmi** — In-workspace character map image rendering
 
-## Plans
-
-Implementation plans for ongoing work are kept in `.claude/plans/`. Check there for context on in-progress features before starting work.
-
 ## Beads (Issue Tracking)
 
+- Use `bd ready` to list ready beads tasks and check what's next (`bd list` to list all).
 - Do not mark a beads issue as closed/done until the user has manually verified the change.
 
 ## Code Conventions

@@ -79,11 +79,15 @@ pub fn opsys_nodeui_focus(
 
 pub fn opsys_nodeui_selected_action(
     In((player, op)): In<(Entity, NodeUiOp)>,
-    mut players: Query<(AsDerefMut<SelectedAction>,), With<Player>>,
+    mut players: Query<(AsDerefMut<SelectedAction>, Has<InTutorial>), With<Player>>,
+    mut evw_dialog_triggers: EventWriter<DialogTrigger>,
 ) -> OpImplResult {
     if let NodeUiOp::SetSelectedAction(next_selected_action) = op {
-        let (mut selected_action,) = players.get_mut(player).critical()?;
+        let (mut selected_action, in_tutorial) = players.get_mut(player).critical()?;
         selected_action.set_if_neq(next_selected_action);
+        if next_selected_action.is_some() && in_tutorial {
+            evw_dialog_triggers.write(DialogTrigger(player, "tutorial::node_ui::set_selected_action".to_owned()));
+        }
         Ok(default())
     } else {
         Err(OpError::MismatchedOpSystem)

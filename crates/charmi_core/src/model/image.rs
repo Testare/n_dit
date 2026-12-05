@@ -42,7 +42,7 @@ use crate::CharmiBuilder;
 pub struct CharmiImage {
     pub(crate) width: u32,
     pub(crate) height: u32,
-    #[size(runtime)]
+    #[shader(size(runtime))]
     pub(crate) cells: Arc<[CharCell]>,
 }
 
@@ -416,7 +416,7 @@ impl From<&ReadbackComplete> for CharmiImage {
         struct CharmiImageVec {
             width: u32,
             height: u32,
-            #[size(runtime)]
+            #[shader(size(runtime))]
             cells: Vec<CharCell>,
         }
 

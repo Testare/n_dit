@@ -280,6 +280,7 @@ fn demo_startup(
     let card_def_paths = [
         "nightfall/lvl1.cards.json#Slingshot",
         "nightfall/lvl1.cards.json#Bit Man",
+        "nightfall/lvl1.cards.json#Hack",
         "nightfall/lvl1.cards.json#Bug",
         "nightfall/lvl3.cards.json#Mandelbug",
         "nightfall/lvl3.cards.json#Hack 3.0",

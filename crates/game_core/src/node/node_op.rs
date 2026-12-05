@@ -21,6 +21,8 @@ use crate::node::{
     IsTapped, MovesTaken, NoOpAction, Node, NodePiece, OnTeam, Pickup, PlayedCards, Team,
     TeamPhase, TeamStatus, Teams, VictoryStatus,
 };
+use bevy::ecs::query::Has;
+use crate::dialog::DialogTrigger;
 use crate::op::{
     CoreOps, InTutorial, Op, OpError, OpErrorUtils, OpImplResult, OpRegistrar, TutorialOp,
     TutorialState,
@@ -162,6 +164,7 @@ fn opsys_node_movement(
     team_phases: Query<&TeamPhase, With<Team>>,
     mut curios: Query<CurioQ, With<Curio>>,
     pickups: Query<&Pickup>,
+    mut evw_dialog_triggers: EventWriter<DialogTrigger>,
 ) -> OpImplResult {
     if let NodeOp::MoveActiveCurio { dir } = node_op {
         let mut metadata = Metadata::default();
@@ -247,6 +250,9 @@ fn opsys_node_movement(
         metadata
             .put(key::REMAINING_MOVES, remaining_moves)
             .critical()?;
+        if in_tutorial.is_some() {
+            evw_dialog_triggers.write(DialogTrigger(player, "tutorial::node::move_active_curio".to_owned()));
+        }
         if movement_speed == **curio_q.moves_taken
             && curio_q
                 .actions
@@ -300,6 +306,8 @@ fn opsys_node_action(
         Query<(AsDerefMut<MaximumSize>, AsDerefMut<MovementSpeed>), With<Curio>>,
     )>,
     curio_teams: Query<AsDerefCopied<OnTeam>, With<Curio>>,
+    q_in_tutorial: Query<Has<InTutorial>, With<Player>>,
+    mut evw_dialog_triggers: EventWriter<DialogTrigger>,
 ) -> OpImplResult {
     if let NodeOp::PerformCurioAction {
         action_id,
@@ -453,6 +461,9 @@ fn opsys_node_action(
             }
         }
 
+        if q_in_tutorial.get(player).is_ok_and(|in_tutorial| in_tutorial) {
+            evw_dialog_triggers.write(DialogTrigger(player, "tutorial::node::perform_curio_action".to_owned()));
+        }
         Ok(metadata)
     } else {
         Err(OpError::MismatchedOpSystem)
@@ -472,9 +483,22 @@ fn opsys_node_activate(
     players: Query<(AsDerefCopied<OnTeam>, AsDerefCopied<InNode>), With<Player>>,
     team_phases: Query<&TeamPhase, With<Team>>,
     mut curios: Query<CurioQ, With<Curio>>,
+    q_curio_names: Query<&Name, With<Curio>>,
+    q_tutorials: Query<&TutorialState>,
+    q_in_tutorial: Query<Option<&InTutorial>, With<Player>>,
+    mut evw_dialog_triggers: EventWriter<DialogTrigger>,
 ) -> OpImplResult {
     if let NodeOp::ActivateCurio { curio_id } = node_op {
         let mut metadata = Metadata::default();
+        let in_tutorial = q_in_tutorial.get(player).ok().flatten();
+        node_op.check_tutorial_advanced(&q_tutorials, in_tutorial, |_, path| {
+            if let [_, _, name_constraint, ..] = path {
+                let name = q_curio_names.get(curio_id).map(|n| n.as_str()).unwrap_or("");
+                Ok(name.eq_ignore_ascii_case(name_constraint))
+            } else {
+                Ok(true)
+            }
+        })?;
         let (player_team_id, node_id) = players.get(player).critical()?;
         let (current_turn, mut active_curio, team_status) = nodes.get_mut(node_id).critical()?;
 
@@ -508,6 +532,9 @@ fn opsys_node_activate(
             **curios.get_mut(last_active).critical()?.tapped = true;
         }
         *active_curio = Some(curio_id);
+        if in_tutorial.is_some() {
+            evw_dialog_triggers.write(DialogTrigger(player, "tutorial::node::activate_curio".to_owned()));
+        }
         Ok(metadata)
     } else {
         Err(OpError::MismatchedOpSystem)
@@ -520,7 +547,11 @@ fn opsys_node_access_point(
     cards: Query<CardQuery>,
     mut access_points: Query<(&mut AccessPoint, &mut NodePiece)>,
     mut players: Query<(&mut PlayedCards, &Deck, &InNode), With<Player>>,
+    q_tutorials: Query<&TutorialState>,
+    q_in_tutorial: Query<Option<&InTutorial>, With<Player>>,
+    mut evw_dialog_triggers: EventWriter<DialogTrigger>,
 ) -> OpImplResult {
+    let in_tutorial = q_in_tutorial.get(player).ok().flatten();
     let (access_point_id, next_card_id) = match node_op {
         NodeOp::LoadAccessPoint {
             access_point_id,
@@ -551,6 +582,13 @@ fn opsys_node_access_point(
         let card_q = cards
             .get(next_card_id)
             .map_err(|_| "Cannot find that card or it is not loaded".invalid())?;
+        node_op.check_tutorial_advanced(&q_tutorials, in_tutorial, |_, path| {
+            if let [_, _, name_constraint, ..] = path {
+                Ok(card_q.nickname_or_name().eq_ignore_ascii_case(name_constraint))
+            } else {
+                Ok(true)
+            }
+        })?;
         metadata.put(key::CARD, next_card_id).critical()?;
 
         // VALIDATIONS COMPLETE, COMMENCE MUTATING STATE
@@ -585,6 +623,9 @@ fn opsys_node_access_point(
     };
     access_point.card = next_card_id;
 
+    if matches!(node_op, NodeOp::LoadAccessPoint { .. }) && in_tutorial.is_some() {
+        evw_dialog_triggers.write(DialogTrigger(player, "tutorial::node::load_access_point".to_owned()));
+    }
     Ok(metadata)
 }
 
@@ -597,6 +638,8 @@ fn opsys_node_ready(
     mut team_phases: Query<&mut TeamPhase, With<Team>>,
     access_points: Query<(Entity, &OnTeam, &AccessPoint), With<NodePiece>>,
     mut nodes: Query<(&AccessPointLoadingRule, &mut EntityGrid, &Teams), With<Node>>,
+    q_in_tutorial: Query<Has<InTutorial>, With<Player>>,
+    mut evw_dialog_triggers: EventWriter<DialogTrigger>,
 ) -> OpImplResult {
     if !matches!(node_op, NodeOp::ReadyToGo) {
         Err(OpError::MismatchedOpSystem)?;
@@ -683,6 +726,9 @@ fn opsys_node_ready(
         *players.get_mut(player).unwrap().3 = true;
     };
 
+    if q_in_tutorial.get(player).is_ok_and(|in_tutorial| in_tutorial) {
+        evw_dialog_triggers.write(DialogTrigger(player, "tutorial::node::ready_to_go".to_owned()));
+    }
     Ok(metadata)
 }
 
@@ -753,8 +799,7 @@ fn opsys_node_end_turn(
 
 fn opsys_telegraph_action(In((_, op)): In<(Entity, NodeOp)>) -> OpImplResult {
     if let NodeOp::TelegraphAction { .. } = op {
-        let metadata = Metadata::new();
-        Ok(metadata)
+        Ok(Metadata::new())
     } else {
         Err(OpError::MismatchedOpSystem)
     }
@@ -897,6 +942,8 @@ fn opsys_node_undo(
     mut q_team: Query<AsDerefMut<NodeUndoStack>, With<Team>>,
     mut q_curio: Query<(AsDerefMut<MovesTaken>, AsDerefMut<IsTapped>), With<Curio>>,
     mut q_curio_effects: Query<(AsDerefMut<MaximumSize>, AsDerefMut<MovementSpeed>), With<Curio>>,
+    q_in_tutorial: Query<Has<InTutorial>, With<Player>>,
+    mut evw_dialog_triggers: EventWriter<DialogTrigger>,
 ) -> OpImplResult {
     if !matches!(node_op, NodeOp::Undo) {
         return Err(OpError::MismatchedOpSystem);
@@ -990,6 +1037,9 @@ fn opsys_node_undo(
                 },
             }
         }
+    }
+    if q_in_tutorial.get(player_id).is_ok_and(|in_tutorial| in_tutorial) {
+        evw_dialog_triggers.write(DialogTrigger(player_id, "tutorial::node::undo".to_owned()));
     }
     Ok(undo_metadata)
 }

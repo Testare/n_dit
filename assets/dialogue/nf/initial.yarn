@@ -30,51 +30,85 @@ Superphreak: Welcome to your first databattle. Here your programs duke it out wi
     <<exit_tutorial>>
 -> Tell me more.
     <<tutorial_indicate "lower_access_point">>
-    Superphreak: First you have to upload your programs. Start by clicking on this upload spot. `indicates lower access spot`
+    Superphreak: First you have to upload your programs. Start by clicking on this upload spot.
     -> [trigger name="tutorial::node_ui::move_cursor::(3, 4)" /] #hidden
-    Superphreak: Now click on this program to upload it. `Arrow indicates hack program`
-    -> `click on Hack`
-    Superphreak: Now click on the next upload spot `arrow indicates other access point`
-    -> `click on upper access point`
-    Superphreak: Upload this program `indicates slingshot`
-    -> `click slingshot`
+    <<set_tutorial_state "node" "load" "hack">>
+    // TODO n_dit-n5d: tutorial_indicate "hack_card" — indicates the Hack card in the player's hand/deck UI
+    Superphreak: Now click on this program to upload it.
+    -> [trigger name="tutorial::node::load_access_point" /] #hidden
+    // TODO n_dit-n5d: tutorial_indicate "upper_access_point" — indicates the upper access point on the grid
+    Superphreak: Now click on the next upload spot.
+    -> [trigger name="tutorial::node_ui::move_cursor::(2, 2)" /] #hidden
+    <<set_tutorial_state "node" "load" "slingshot">>
+    // TODO n_dit-n5d: tutorial_indicate "slingshot_card" — indicates the Slingshot card in the player's hand/deck UI
+    Superphreak: Upload this program.
+    -> [trigger name="tutorial::node::load_access_point" /] #hidden
+    <<set_tutorial_state "node" "ready">>
     <<tutorial_indicate "ready_button">>
-    Superphreak: Alright. Let's get this battle started. `indicates Begin Databattle button`
-    -> `click Begin Databattle`
+    Superphreak: Alright. Let's get this battle started.
+    -> [trigger name="tutorial::node::ready_to_go" /] #hidden
     Superphreak: All of your programs move and execute commands first. And then all of the enemy programs get their chance.
     -> Next
-    Superphreak: Click on this program to select it `indicates hack`
-    -> `click Hack`
-    Superphreak: The highlighted grid squares show how far this program can move. Before we move it, let's see what it can do.
-    -> `linebreaks`
-    Hack is a simple battle program with only one command. Click on the command to see what it does. `indicates slice`
-    -> `click Slice`
-    Superphreak: The red squares show you the range for this command. This program has to move next to an enemy program to attack so let's move it first. 
-    -> `linebreaks`
-    Click on Undo to cancel the command. `indicates Undo`
-    -> `Clicks undo`
+    <<set_tutorial_state "node" "activate" "hack">>
+    // TODO n_dit-n5d: tutorial_indicate "hack_curio" — indicates the Hack curio on the grid after loading
+    Superphreak: Click on this program to select it.
+    -> [trigger name="tutorial::node_ui::move_cursor::(3, 4)" /] #hidden
+    // TODO n_dit-n5d: tutorial_indicate "slice_action" — indicates the Slice command button in the action UI
+    Superphreak: The highlighted grid squares show how far this program can move. Before we move it, let's see what it can do.[br /]Hack is a simple battle program with only one command. Click on the command to see what it does.
+    -> [trigger name="tutorial::node_ui::set_selected_action" /] #hidden
+    /// ORIGINAL DIALOGUE: (Altered because it doesn't actually match)
+    /// <<set_tutorial_state "node" "undo">>
+    /// // TODO n_dit-n5d: tutorial_indicate "undo_button" — indicates the Undo button in the node UI
+    /// <<set_tutorial_state "node" "undo">>
+    /// Superphreak: The red squares show you the range for this command. This program has to move next to an enemy program to attack so let's move it first.
+    ///
+    /// [br /]Click on Undo to cancel the command.
+    /// -> [trigger name="tutorial::node::undo" /] #hidden
+    /// -> Next
+    /// NEW DIALOGUE:
+    // Do I need to set tutorial state here to prevent unwanted actions?
+    // TODO n_dit-n5d: tutorial_indicate "slice_action" — indicates the Slice command button in the action UI, again
+    Superphreak: The red squares show you the range for this command. This program has to move next to an enemy program to attack so let's move it first. [br /]Click on the action again to cancel the command.
+    -> [trigger name="tutorial::node_ui::unset_selected_action" /] #hidden
+    // END OF ALTERED DIALOGUE:
     <<set_tutorial_state "node" "move" "e">>
-    Superphreak: Now click on this square to move the program. 
-    -> `indicates EAST of hack`
-    Superphreak: When a program moves through memory, it expands. Each square of a program is called a sector `linebreaks`
-    The max size shows much a program will expand as it moves. When a program reaches its max size, it can still move but the older sectors will disappear.
+    // TODO n_dit-n5d: tutorial_indicate "east_of_hack" — indicates the grid square directly east of Hack's starting position
+    Superphreak: Now click on this square to move the program.
+    -> [trigger name="tutorial::node::move_active_curio" /] #hidden
+    Superphreak: When a program moves through memory, it expands. Each square of a program is called a sector.[br /]The max size shows how much a program will expand as it moves. When a program reaches its max size, it can still move but the older sectors will disappear.
     -> Next
-    Superphreak: We're still out of range. Click this square to move the program again. `indicates EAST of hack`
-    Superphreak: Okay, now that we're next to the program, let's use that attack command. `linebreak`
-    Click on the command button. `indicates Slice`
-    Superphreak: To execute an attack command, click on any sector of an enemy program that is within range `linebreaks` Click here to execute this command. `indicates EAST of hack with slice`
-    Superphreak: Nice. Now let's move our other program. Click here to select it. `indicates Slingshot`
-    Superphreak: Move the program closer to your target `indicates EAST of slingshot`
-    Superphreak: Slingshot is a ranged attack program `linebreaks` I think we're in range now. Click on the command to activate it. `indicates Stone`
-    Superphreak: Good, now click on the enemy program to execute the command. `indicates 3 EAST of Slingshot, on sentinel, with Stone`
+    // TODO n_dit-n5d: tutorial_indicate "east_of_hack_2" — indicates the grid square east of Hack's current position (one step further east than before)
+    Superphreak: We're still out of range. Click this square to move the program again.
+    -> [trigger name="tutorial::node::move_active_curio" /] #hidden
+    <<set_tutorial_state "node" "telegraph">>
+    // TODO n_dit-n5d: tutorial_indicate "slice_action" — indicates the Slice command button again
+    Superphreak: Okay, now that we're next to the program, let's use that attack command.[br /]Click on the command button.
+    -> [trigger name="tutorial::node_ui::set_selected_action" /] #hidden
+    <<set_tutorial_state "node" "perform">>
+    // TODO n_dit-n5d: tutorial_indicate "sentinel_target" — indicates a sector of the Sentinel within Slice's range (east of Hack's current position)
+    Superphreak: To execute an attack command, click on any sector of an enemy program that is within range.[br /]Click here to execute this command.
+    -> [trigger name="tutorial::node::perform_curio_action" /] #hidden
+    <<set_tutorial_state "node" "activate" "slingshot">>
+    // TODO n_dit-n5d: tutorial_indicate "slingshot_curio" — indicates the Slingshot curio on the grid
+    Superphreak: Nice. Now let's move our other program. Click here to select it.
+    -> [trigger name="tutorial::node::activate_curio" /] #hidden
+    <<set_tutorial_state "node" "move" "e">>
+    // TODO n_dit-n5d: tutorial_indicate "east_of_slingshot" — indicates the grid square directly east of Slingshot's position
+    Superphreak: Move the program closer to your target.
+    -> [trigger name="tutorial::node::move_active_curio" /] #hidden
+    <<set_tutorial_state "node" "telegraph">>
+    // TODO n_dit-n5d: tutorial_indicate "stone_action" — indicates the Stone command button in the action UI
+    Superphreak: Slingshot is a ranged attack program.[br /]I think we're in range now. Click on the command to activate it.
+    -> [trigger name="tutorial::node_ui::set_selected_action" /] #hidden
+    <<set_tutorial_state "node" "perform">>
+    // TODO n_dit-n5d: tutorial_indicate "sentinel_target_2" — indicates the Sentinel (or a sector of it) within Stone's range
+    Superphreak: Good, now click on the enemy program to execute the command.
+    -> [trigger name="tutorial::node::perform_curio_action" /] #hidden
     Superphreak: Way to go. You just won your first Databattle
     -> Next
-    Superphreak: Of course, most databattles won't be as easy as this one. You'll need to pick up more powerful programs from warez nodes on the network. `linebreaks`
-    Some advanced programs have more than one command. Special commands can be used to increase the power of your own programs or even change the grid.
+    Superphreak: Of course, most databattles won't be as easy as this one. You'll need to pick up more powerful programs from warez nodes on the network.[br /]Some advanced programs have more than one command. Special commands can be used to increase the power of your own programs or even change the grid.
     -> Next
-    Superphreak: Ok, those are the basics. Do you want me to go over it again?
-    `linebreaks`
-    When you get back to the netmap, you'll be on your own. Click on a node and see what you can find out there. Good luck!
+    Superphreak: Ok, those are the basics. Do you want me to go over it again?[br /]When you get back to the netmap, you'll be on your own. Click on a node and see what you can find out there. Good luck!
     -> Repeat
         <<enter_tutorial>>
     -> Done
