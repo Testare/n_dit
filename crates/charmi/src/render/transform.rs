@@ -25,6 +25,7 @@ impl Plugin for CharmiTransformPlugin {
 
 #[derive(Clone, Component, Debug, Default, ExtractComponent, ShaderType)]
 #[repr(C)]
+#[extract_app(RenderApp)]
 pub struct TransformCh {
     pub position: IVec3,
     // TODO BEFOREMERGE separate this out? For things like images or unbounded items a scale is not relevant or should be defaulted

@@ -11,8 +11,9 @@ use bevy::diagnostic::DiagnosticsPlugin;
 use bevy::log::LogPlugin;
 use bevy::prelude::*;
 use bevy::render::gpu_readback::{Readback, ReadbackComplete};
-use bevy::render::render_resource::{AsBindGroup, ShaderRef};
-use bevy::render::storage::ShaderStorageBuffer;
+use bevy::render::render_resource::{AsBindGroup};
+use bevy::render::storage::ShaderBuffer;
+use bevy::shader::ShaderRef;
 use bevy::time::common_conditions::on_timer;
 use charmi::*;
 use clap::Parser;
@@ -103,11 +104,11 @@ fn sys_debug_movement(
 
 fn setup(
     mut commands: Commands,
-    mut ast_buffers: ResMut<Assets<ShaderStorageBuffer>>,
+    mut ast_buffers: ResMut<Assets<ShaderBuffer>>,
     mut mat: ResMut<Assets<SegmentedUiMaterialCh>>,
     mut mat_textbox: ResMut<Assets<RainbowTextBoxMaterialCh>>,
 ) {
-    let text_buffer = ast_buffers.add(ShaderStorageBuffer::from((*LAZY_TEXT_2).clone()));
+    let text_buffer = ast_buffers.add(ShaderBuffer::from((*LAZY_TEXT_2).clone()));
     log::info!("LAZY TEXT ->{LAZY_TEXT:?}");
 
     let segmented_ui = mat.add(SegmentedUiMaterialCh {
@@ -280,7 +281,7 @@ fn setup(
             },
         ))
         .observe(
-            |trigger: Trigger<ReadbackComplete>,
+            |trigger: On<ReadbackComplete>,
              mut last_time: Local<Option<Instant>>,
              mut last_image: Local<Option<CharmiImage>>,
              args: Res<TestArgs>| {
@@ -334,12 +335,12 @@ fn setup(
 pub struct RainbowTextBoxMaterialCh {
     pub text: String,
     #[storage(0, visibility(compute))]
-    pub text_buffer: Handle<ShaderStorageBuffer>,
+    pub text_buffer: Handle<ShaderBuffer>,
 }
 
 impl MaterialCh for RainbowTextBoxMaterialCh {
     fn shader() -> ShaderRef {
-        "shaders/textbox.wgsl".into()
+        "shaders/textbox.wesl".into()
     }
 }
 
@@ -357,6 +358,6 @@ pub struct SegmentedUiMaterialCh {
 
 impl MaterialCh for SegmentedUiMaterialCh {
     fn shader() -> ShaderRef {
-        "shaders/segmented_ui.wgsl".into()
+        "shaders/segmented_ui.wesl".into()
     }
 }

@@ -6,14 +6,14 @@ use bevy::render::globals::GlobalsBuffer;
 use bevy::render::render_asset::RenderAssets;
 use bevy::render::render_resource::{
     BindGroup, BindGroupEntries, BufferUsages, CachedComputePipelineId, ComputePipelineDescriptor,
-    PipelineCache,
+    PipelineCache, encase
 };
 use bevy::render::renderer::RenderDevice;
-use bevy::render::storage::{GpuShaderStorageBuffer, ShaderStorageBuffer};
+use bevy::render::storage::{GpuShaderBuffer, ShaderBuffer};
 use bevy::render::sync_world::RenderEntity;
-use bevy::render::{Extract, Render, RenderApp, RenderSystems};
+use bevy::render::{Extract, Render, RenderApp, RenderStartup, RenderSystems};
 
-use crate::{CharCell, CharmiBindGroupLayouts, CharmiImage, TransformCh, TransformChUniforms};
+use crate::{CharCell, CharmiBindGroupLayouts, CharmiImage, TransformCh, TransformChUniforms, rsys_init_charmi_bind_group_layouts};
 
 use super::CharmiPhase;
 
@@ -27,7 +27,7 @@ impl Plugin for ViewPlugin {
     fn finish(&self, app: &mut App) {
         let render_app = app.sub_app_mut(RenderApp);
         render_app
-            .init_resource::<ViewClearPipeline>()
+            .add_systems(RenderStartup, rsys_init_view_clear_pipeline.after(rsys_init_charmi_bind_group_layouts))
             .add_systems(
                 Render,
                 rsys_prepare_view_bind_groups.in_set(RenderSystems::PrepareBindGroups),
@@ -45,19 +45,22 @@ pub struct MainView;
 /// Represents a Charmi "view"
 #[derive(Clone, Component, Debug, ExtractComponent)]
 #[require(TransformCh, CharmiPhase)]
+#[extract_app(RenderApp)]
 pub struct ViewCh {
     order: usize,
     size: UVec2,
-    buffer: Handle<ShaderStorageBuffer>,
+    buffer: Handle<ShaderBuffer>,
 }
 
 impl ViewCh {
-    pub fn resize(&mut self, size: UVec2, ast_buffers: &mut Assets<ShaderStorageBuffer>) {
+    pub fn resize(&mut self, size: UVec2, ast_buffers: &mut Assets<ShaderBuffer>) {
         self.size = size;
         Self::create_buffer(size, ast_buffers, &self.buffer);
     }
 
-    pub fn new(order: usize, size: UVec2, ast_buffers: &mut Assets<ShaderStorageBuffer>) -> Self {
+    pub fn new(order: usize, size: UVec2, ast_buffers: &mut Assets<ShaderBuffer>) -> Self {
+        // Maybe we should initialize the buffers in a system and allow creating a ViewCh without
+        // one?
         let buffer = ast_buffers.reserve_handle();
         Self::create_buffer(size, ast_buffers, &buffer);
         Self {
@@ -69,10 +72,10 @@ impl ViewCh {
 
     fn create_buffer(
         size: UVec2,
-        ast_buffers: &mut Assets<ShaderStorageBuffer>,
-        handle: &Handle<ShaderStorageBuffer>,
+        ast_buffers: &mut Assets<ShaderBuffer>,
+        handle: &Handle<ShaderBuffer>,
     ) {
-        let buffer = CharmiImage::new_fill(
+        let buffer_image = CharmiImage::new_fill(
             size.x,
             size.y,
             CharCell {
@@ -82,13 +85,16 @@ impl ViewCh {
                 attr: 0,
             },
         );
-        let mut buffer = ShaderStorageBuffer::from(buffer);
+
+        // Is this really the way we have to do this?
+        let bytes = encase::StorageBuffer::<Vec<u8>>::content_of::<CharmiImage, Vec<u8>>(&buffer_image).expect("Should have no trouble converting CharmiImage to Vec<u8>");
+        let mut buffer = ShaderBuffer::from(bytes);
         // We need to enable the COPY_SRC usage so we can copy the buffer to the cpu
-        buffer.buffer_description.usage |= BufferUsages::COPY_SRC;
-        ast_buffers.insert(handle.id(), buffer);
+        buffer.buffer_usage |= BufferUsages::COPY_SRC;
+        ast_buffers.insert(handle.id(), buffer).expect("Should never fail after reserve_handle");
     }
 
-    pub fn buffer(&self) -> &Handle<ShaderStorageBuffer> {
+    pub fn buffer(&self) -> &Handle<ShaderBuffer> {
         &self.buffer
     }
 
@@ -102,6 +108,7 @@ impl ViewCh {
 }
 
 #[derive(Clone, Component, ExtractComponent, Deref)]
+#[extract_app(RenderApp)]
 pub struct ViewChBindGroup(pub BindGroup);
 
 fn rsys_on_view_changed(
@@ -115,11 +122,12 @@ fn rsys_on_view_changed(
 
 fn rsys_prepare_view_bind_groups(
     mut commands: Commands,
+    res_pipeline_cache: Res<PipelineCache>,
     charmi_layouts: Res<CharmiBindGroupLayouts>,
     render_device: Res<RenderDevice>,
     globals_buffer: Res<GlobalsBuffer>,
     transform_uniforms: Res<TransformChUniforms>,
-    buffers: Res<RenderAssets<GpuShaderStorageBuffer>>,
+    buffers: Res<RenderAssets<GpuShaderBuffer>>,
     mut q_views: ParamSet<(
         Query<(Entity, &ViewCh), Without<ViewChBindGroup>>,
         Query<(Entity, &ViewCh)>,
@@ -132,7 +140,7 @@ fn rsys_prepare_view_bind_groups(
 
         let bind_group = render_device.create_bind_group(
             "Charmi view bind group",
-            &charmi_layouts.view_layout,
+            &res_pipeline_cache.get_bind_group_layout(&charmi_layouts.view_layout),
             &BindGroupEntries::sequential((
                 buffer.buffer.as_entire_buffer_binding(),
                 transform_binding,
@@ -159,21 +167,19 @@ pub struct ViewClearPipeline {
     pub pipeline: CachedComputePipelineId,
 }
 
-impl FromWorld for ViewClearPipeline {
-    fn from_world(world: &mut World) -> Self {
-        world.init_resource::<CharmiBindGroupLayouts>();
-        let charmi_layouts = world.resource::<CharmiBindGroupLayouts>();
-
-        let pipeline_cache = world.resource::<PipelineCache>();
-        let pipeline = pipeline_cache.queue_compute_pipeline(ComputePipelineDescriptor {
+fn rsys_init_view_clear_pipeline(
+    mut commands: Commands,
+    res_charmi_layouts: Res<CharmiBindGroupLayouts>,
+    res_pipeline_cache: Res<PipelineCache>,
+) {
+        let pipeline = res_pipeline_cache.queue_compute_pipeline(ComputePipelineDescriptor {
             label: Some("View Clear Pipeline".into()),
-            layout: vec![charmi_layouts.view_layout.clone()],
-            push_constant_ranges: Vec::new(),
+            layout: vec![res_charmi_layouts.view_layout.clone()],
             shader: super::CHARMI_VIEW_CLEAR_HANDLE,
-            shader_defs: Vec::new(),
-            entry_point: "main".into(),
+            entry_point: Some("main".into()),
             zero_initialize_workgroup_memory: false,
+            ..default()
+
         });
-        ViewClearPipeline { pipeline }
-    }
+        commands.insert_resource(ViewClearPipeline { pipeline });
 }

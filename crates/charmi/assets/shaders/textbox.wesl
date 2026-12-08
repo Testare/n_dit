@@ -1,10 +1,10 @@
-#import charmi::{
+import charmi::wesl::charmi::{
     TRUE_COLOR,
     globals,
     sprite_pos,
     transform,
     view
-}
+};
 
 @group(2) @binding(0) var<storage, read_write> textIn: array<u32>;
 

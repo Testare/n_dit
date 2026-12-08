@@ -10,9 +10,11 @@ use super::CharmiImageSprite;
 
 #[derive(Clone, Component, Debug, Default, ExtractComponent)]
 #[relationship_target(relationship=RenderedBy)]
+#[extract_app(RenderApp)]
 pub struct RenderLayer(EntityHashSet);
 
 #[derive(Clone, Component, Debug, Deref, DerefMut, ExtractComponent)]
+#[extract_app(RenderApp)]
 pub struct ViewLayers(pub EntityHashSet);
 
 #[derive(Clone, Component, Debug)]
@@ -31,12 +33,14 @@ impl TranslatedRenderLayer {
     Clone, Copy, Component, Debug, Deref, ExtractComponent, PartialEq, Eq, PartialOrd, Ord,
 )]
 #[relationship(relationship_target=RenderLayer)]
+#[extract_app(RenderApp)]
 pub struct RenderedBy(pub Entity);
 
 #[derive(Clone, Copy, Component, Debug)]
 pub struct NotRenderedByDefault;
 
 #[derive(Clone, Resource, Debug, Deref, ExtractResource)]
+#[extract_app(RenderApp)]
 pub struct DefaultRenderLayer {
     #[deref]
     id: Entity,

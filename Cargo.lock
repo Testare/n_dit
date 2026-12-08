@@ -3380,7 +3380,7 @@ checksum = "613afe47fcd5fac7ccf1db93babcb082c5994d996f20b8b159f2ad1658eb5724"
 name = "charmi"
 version = "0.1.0"
 dependencies = [
- "bevy 0.16.0",
+ "bevy 0.20.1",
  "charmi_core",
  "charmi_macro",
  "clap",
@@ -3390,7 +3390,6 @@ dependencies = [
  "test-log",
  "toml 0.8.22",
  "unicode-width 0.2.0",
- "workspace-hack",
 ]
 
 [[package]]
