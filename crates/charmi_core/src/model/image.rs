@@ -403,7 +403,6 @@ impl CharmiImage {
         out.flush()?;
         Ok(())
     }
-
 }
 
 impl From<&ReadbackComplete> for CharmiImage {

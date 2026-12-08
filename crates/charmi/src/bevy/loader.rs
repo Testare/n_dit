@@ -1,12 +1,12 @@
+use std::convert::Infallible;
 use std::error::Error;
 use std::fmt::Display;
-use std::convert::Infallible;
 
 use bevy::asset::io::Reader;
 use bevy::asset::{AssetLoader, AsyncReadExt, LoadContext};
 use bevy::reflect::TypePath;
 
-use crate::{CharmiActor, CharmiActorDef, CharmiDef, CharmiImage, CharmiAnimation};
+use crate::{CharmiActor, CharmiActorDef, CharmiAnimation, CharmiDef, CharmiImage};
 
 #[derive(Debug, Default, TypePath)]
 pub struct CharmiaLoader;
@@ -36,7 +36,8 @@ impl AssetLoader for CharmiaLoader {
         let actor = CharmiActor::from(actor_def);
         let animations = actor.animations.clone();
         for (name, animation) in animations.into_iter() {
-            load_context.labeled_asset_scope(name, move |_| Ok::<CharmiAnimation, Infallible>(animation));
+            load_context
+                .labeled_asset_scope(name, move |_| Ok::<CharmiAnimation, Infallible>(animation));
         }
         Ok(actor)
     }

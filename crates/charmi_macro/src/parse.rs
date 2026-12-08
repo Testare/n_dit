@@ -1,10 +1,10 @@
+use std::str::FromStr;
+
 use charmi_core::CharmiDef;
 use quote::quote_spanned;
-use std::str::FromStr;
-use syn::{
-    Error, Expr, ExprAssign, ExprField, ExprPath, ExprTry, LitStr, Member, Token, parse::Parse,
-    spanned::Spanned,
-};
+use syn::parse::Parse;
+use syn::spanned::Spanned;
+use syn::{Error, Expr, ExprAssign, ExprField, ExprPath, ExprTry, LitStr, Member, Token};
 use toml::Table;
 use unicode_width::UnicodeWidthStr;
 

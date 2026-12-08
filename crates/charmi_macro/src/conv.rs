@@ -1,8 +1,9 @@
-use crate::{CharmiDynamicExpr, CharmiDynamicKey};
-
-use charmi_core::{CharmiDef, ColorDef, definition::Values};
+use charmi_core::definition::Values;
+use charmi_core::{CharmiDef, ColorDef};
 use proc_macro2::{Span, TokenStream};
 use quote::{quote, quote_spanned};
+
+use crate::{CharmiDynamicExpr, CharmiDynamicKey};
 
 pub fn def_to_dyn_expr(span: Span, charmi_def: CharmiDef) -> Vec<CharmiDynamicExpr> {
     let CharmiDef {

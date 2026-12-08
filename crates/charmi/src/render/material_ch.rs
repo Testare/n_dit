@@ -2,23 +2,24 @@ use std::marker::PhantomData;
 
 use bevy::ecs::system::lifetimeless::SRes;
 use bevy::ecs::system::SystemParamItem;
+use bevy::extract::extract_component::{ExtractComponent, ExtractComponentPlugin};
 use bevy::material::descriptor::BindGroupLayoutDescriptor;
 use bevy::prelude::*;
-use bevy::extract::extract_component::{ExtractComponentPlugin, ExtractComponent};
 use bevy::render::material_bind_groups::FallbackBuffer;
 use bevy::render::render_asset::{PrepareAssetError, RenderAsset, RenderAssetPlugin, RenderAssets};
 use bevy::render::render_resource::{
-    AsBindGroup, AsBindGroupError, BindGroup, CachedComputePipelineId,
-    ComputePass, ComputePipelineDescriptor, PipelineCache,
+    AsBindGroup, AsBindGroupError, BindGroup, CachedComputePipelineId, ComputePass,
+    ComputePipelineDescriptor, PipelineCache,
 };
-use bevy::render::storage::GpuShaderBuffer;
-use bevy::shader::ShaderRef;
 use bevy::render::renderer::RenderDevice;
+use bevy::render::storage::GpuShaderBuffer;
 use bevy::render::{Render, RenderApp, RenderStartup, RenderSystems};
+use bevy::shader::ShaderRef;
 
 use crate::{
-    CharmiBindGroupLayouts, CharmiFunction, CharmiFunctionError, CharmiFunctionId, CharmiFunctions, CharmiPhase, CharmiPhaseItem, DefaultRenderLayer, TransformCh, TranslatedRenderLayer, ViewCh, ViewLayers, rsys_init_charmi_bind_group_layouts
-
+    rsys_init_charmi_bind_group_layouts, CharmiBindGroupLayouts, CharmiFunction,
+    CharmiFunctionError, CharmiFunctionId, CharmiFunctions, CharmiPhase, CharmiPhaseItem,
+    DefaultRenderLayer, TransformCh, TranslatedRenderLayer, ViewCh, ViewLayers,
 };
 
 // TODO BEFOREMERGE rename to MaterialSpriteCh
@@ -45,10 +46,15 @@ impl<M: MaterialCh> Plugin for MaterialChPlugin<M> {
             RenderAssetPlugin::<MaterialChBindGroup<M>>::default(),
             ExtractComponentPlugin::<MaterialPaneCh<M>, RenderApp>::default(),
         ));
-        let Some(render_app) = app.get_sub_app_mut(RenderApp) else { return; };
+        let Some(render_app) = app.get_sub_app_mut(RenderApp) else {
+            return;
+        };
         render_app
             .init_resource::<DrawMaterialFunction<M>>()
-            .add_systems(RenderStartup, rsys_init_material_ch_pipeline::<M>.after(rsys_init_charmi_bind_group_layouts))
+            .add_systems(
+                RenderStartup,
+                rsys_init_material_ch_pipeline::<M>.after(rsys_init_charmi_bind_group_layouts),
+            )
             .add_systems(
                 Render,
                 rsys_queue_charmi_material_sprites::<M>.in_set(RenderSystems::Queue),
@@ -62,7 +68,6 @@ pub struct MaterialChPipeline<M: MaterialCh> {
     pub pipeline: CachedComputePipelineId,
     _phantom_data: PhantomData<M>,
 }
-
 
 pub fn rsys_init_material_ch_pipeline<M: MaterialCh>(
     mut commands: Commands,
@@ -103,15 +108,29 @@ pub struct MaterialChBindGroup<M: MaterialCh>(#[deref] BindGroup, PhantomData<M>
 impl<M: MaterialCh> RenderAsset for MaterialChBindGroup<M> {
     type SourceAsset = M;
 
-    type Param = (SRes<MaterialChPipeline<M>>, SRes<RenderDevice>, SRes<PipelineCache>, SRes<FallbackBuffer>, SRes<RenderAssets<GpuShaderBuffer>>, M::Param);
+    type Param = (
+        SRes<MaterialChPipeline<M>>,
+        SRes<RenderDevice>,
+        SRes<PipelineCache>,
+        SRes<FallbackBuffer>,
+        SRes<RenderAssets<GpuShaderBuffer>>,
+        M::Param,
+    );
 
     fn prepare_asset(
         source_asset: Self::SourceAsset,
         _asset_id: AssetId<Self::SourceAsset>,
         param: &mut SystemParamItem<Self::Param>,
-        _previous_asset: Option<&Self>
+        _previous_asset: Option<&Self>,
     ) -> Result<Self, PrepareAssetError<Self::SourceAsset>> {
-        let (pipeline, render_device, pipeline_cache, fallback_buffer, gpu_shader_buffers, ref mut mat_param) = param;
+        let (
+            pipeline,
+            render_device,
+            pipeline_cache,
+            fallback_buffer,
+            gpu_shader_buffers,
+            ref mut mat_param,
+        ) = param;
 
         match source_asset.as_bind_group(
             &pipeline.material_layout,
@@ -137,7 +156,6 @@ fn rsys_queue_charmi_material_sprites<M: MaterialCh>(
     mut q_views: Query<(&mut CharmiPhase, Option<&ViewLayers>), With<ViewCh>>,
     q_render_layers: Query<&TranslatedRenderLayer>,
 ) {
-
     for (mut charmi_phase, view_layers) in q_views.iter_mut() {
         let view_layers = res_default_layer.unwrap(view_layers);
         let render_layer_entities: Vec<_> = view_layers

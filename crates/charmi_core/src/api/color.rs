@@ -1,9 +1,8 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
-use crate::CharmiImage;
-
 use super::ColorDef;
+use crate::CharmiImage;
 
 /// String identifiers for colors (or "no color")
 /// There might be multiple names for each color, but there shouldn't be multiple

@@ -5,17 +5,19 @@ use bevy::render::extract_component::{ExtractComponent, ExtractComponentPlugin};
 use bevy::render::globals::GlobalsBuffer;
 use bevy::render::render_asset::RenderAssets;
 use bevy::render::render_resource::{
-    BindGroup, BindGroupEntries, BufferUsages, CachedComputePipelineId, ComputePipelineDescriptor,
-    PipelineCache, encase
+    encase, BindGroup, BindGroupEntries, BufferUsages, CachedComputePipelineId,
+    ComputePipelineDescriptor, PipelineCache,
 };
 use bevy::render::renderer::RenderDevice;
 use bevy::render::storage::{GpuShaderBuffer, ShaderBuffer};
 use bevy::render::sync_world::RenderEntity;
 use bevy::render::{Extract, Render, RenderApp, RenderStartup, RenderSystems};
 
-use crate::{CharCell, CharmiBindGroupLayouts, CharmiImage, TransformCh, TransformChUniforms, rsys_init_charmi_bind_group_layouts};
-
 use super::CharmiPhase;
+use crate::{
+    rsys_init_charmi_bind_group_layouts, CharCell, CharmiBindGroupLayouts, CharmiImage,
+    TransformCh, TransformChUniforms,
+};
 
 pub struct ViewPlugin;
 
@@ -27,7 +29,10 @@ impl Plugin for ViewPlugin {
     fn finish(&self, app: &mut App) {
         let render_app = app.sub_app_mut(RenderApp);
         render_app
-            .add_systems(RenderStartup, rsys_init_view_clear_pipeline.after(rsys_init_charmi_bind_group_layouts))
+            .add_systems(
+                RenderStartup,
+                rsys_init_view_clear_pipeline.after(rsys_init_charmi_bind_group_layouts),
+            )
             .add_systems(
                 Render,
                 rsys_prepare_view_bind_groups.in_set(RenderSystems::PrepareBindGroups),
@@ -87,11 +92,15 @@ impl ViewCh {
         );
 
         // Is this really the way we have to do this?
-        let bytes = encase::StorageBuffer::<Vec<u8>>::content_of::<CharmiImage, Vec<u8>>(&buffer_image).expect("Should have no trouble converting CharmiImage to Vec<u8>");
+        let bytes =
+            encase::StorageBuffer::<Vec<u8>>::content_of::<CharmiImage, Vec<u8>>(&buffer_image)
+                .expect("Should have no trouble converting CharmiImage to Vec<u8>");
         let mut buffer = ShaderBuffer::from(bytes);
         // We need to enable the COPY_SRC usage so we can copy the buffer to the cpu
         buffer.buffer_usage |= BufferUsages::COPY_SRC;
-        ast_buffers.insert(handle.id(), buffer).expect("Should never fail after reserve_handle");
+        ast_buffers
+            .insert(handle.id(), buffer)
+            .expect("Should never fail after reserve_handle");
     }
 
     pub fn buffer(&self) -> &Handle<ShaderBuffer> {
@@ -172,14 +181,13 @@ fn rsys_init_view_clear_pipeline(
     res_charmi_layouts: Res<CharmiBindGroupLayouts>,
     res_pipeline_cache: Res<PipelineCache>,
 ) {
-        let pipeline = res_pipeline_cache.queue_compute_pipeline(ComputePipelineDescriptor {
-            label: Some("View Clear Pipeline".into()),
-            layout: vec![res_charmi_layouts.view_layout.clone()],
-            shader: super::CHARMI_VIEW_CLEAR_HANDLE,
-            entry_point: Some("main".into()),
-            zero_initialize_workgroup_memory: false,
-            ..default()
-
-        });
-        commands.insert_resource(ViewClearPipeline { pipeline });
+    let pipeline = res_pipeline_cache.queue_compute_pipeline(ComputePipelineDescriptor {
+        label: Some("View Clear Pipeline".into()),
+        layout: vec![res_charmi_layouts.view_layout.clone()],
+        shader: super::CHARMI_VIEW_CLEAR_HANDLE,
+        entry_point: Some("main".into()),
+        zero_initialize_workgroup_memory: false,
+        ..default()
+    });
+    commands.insert_resource(ViewClearPipeline { pipeline });
 }

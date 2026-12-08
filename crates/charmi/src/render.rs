@@ -14,10 +14,8 @@ use bevy::diagnostic::FrameCountPlugin;
 use bevy::material::descriptor::BindGroupLayoutDescriptor;
 use bevy::mesh::MeshPlugin;
 use bevy::prelude::{ImagePlugin, Resource, Shader};
-use bevy::render::render_resource::{
-    BindGroup
-};
-use bevy::render::{RenderPlugin};
+use bevy::render::render_resource::BindGroup;
+use bevy::render::RenderPlugin;
 use bevy::shader::load_shader_library;
 use bevy::time::TimePlugin;
 use bevy::window::{ExitCondition, WindowPlugin};
@@ -33,7 +31,6 @@ const CHARMI_IMAGE_SPRITE_OPAQUE_SHADER_HANDLE: Handle<Shader> =
     uuid_handle!("e52a0fe3-e8b1-438b-99e7-1346c629abd2");
 const CHARMI_VIEW_CLEAR_HANDLE: Handle<Shader> =
     uuid_handle!("ceeae3dc-8d00-4062-bd35-911c86ebac77");
-
 
 #[derive(Debug)]
 pub struct CharmiRenderPlugin;

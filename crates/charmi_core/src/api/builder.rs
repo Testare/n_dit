@@ -1,9 +1,11 @@
+use std::cmp::Ordering;
+use std::ops::Deref;
 use std::sync::Arc;
-use std::{cmp::Ordering, ops::Deref};
 
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
-use super::{color::CharmiColor, style::CharmiStyle};
+use super::color::CharmiColor;
+use super::style::CharmiStyle;
 use crate::{CharCell, CharmiFill, CharmiImage, SanitizedText};
 
 #[derive(Clone, Debug)]

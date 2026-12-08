@@ -3,9 +3,8 @@ use core::fmt;
 use bevy::prelude::Deref;
 use unicode_width::UnicodeWidthChar;
 
-use crate::style::CharmiStyle;
-
 use super::{CharCell, CharmiImage};
+use crate::style::CharmiStyle;
 
 #[derive(Clone, PartialEq, PartialOrd, Eq, Ord, Deref)]
 pub struct SanitizedText(Vec<CharCell>);

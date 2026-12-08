@@ -4,13 +4,13 @@ mod parse;
 mod tokenize;
 mod validate;
 
-use crate::error::CharmiError;
-
 use charmi_core::CharmiDef;
 use proc_macro::TokenStream;
 use proc_macro2::{Span, TokenStream as TokenStream2};
 use quote::quote;
 use syn::parse_macro_input;
+
+use crate::error::CharmiError;
 
 struct CharmiStatic(CharmiDef);
 

@@ -6,18 +6,19 @@ use bevy::render::extract_component::{ExtractComponent, ExtractComponentPlugin};
 use bevy::render::material_bind_groups::FallbackBuffer;
 use bevy::render::render_asset::RenderAssets;
 use bevy::render::render_resource::{
-    AsBindGroup, BindGroup, CachedComputePipelineId, ComputePass, ComputePipelineDescriptor,
-    PipelineCache, encase
+    encase, AsBindGroup, BindGroup, CachedComputePipelineId, ComputePass,
+    ComputePipelineDescriptor, PipelineCache,
 };
 use bevy::render::renderer::RenderDevice;
 use bevy::render::storage::{GpuShaderBuffer, ShaderBuffer};
 use bevy::render::sync_world::MainEntity;
-use bevy::render::{Render, RenderApp, RenderSystems, RenderStartup};
+use bevy::render::{Render, RenderApp, RenderStartup, RenderSystems};
 
 use crate::{
-    CharmiBindGroupLayouts, CharmiFunction, CharmiFunctionError, CharmiFunctionId, CharmiFunctions,
-    CharmiImage, CharmiPhase, CharmiPhaseItem, TransformCh, ViewCh, DefaultRenderLayer, TranslatedRenderLayer, ViewLayers,
-        rsys_init_charmi_bind_group_layouts, rsys_init_charmi_functions
+    rsys_init_charmi_bind_group_layouts, rsys_init_charmi_functions, CharmiBindGroupLayouts,
+    CharmiFunction, CharmiFunctionError, CharmiFunctionId, CharmiFunctions, CharmiImage,
+    CharmiPhase, CharmiPhaseItem, DefaultRenderLayer, TransformCh, TranslatedRenderLayer, ViewCh,
+    ViewLayers,
 };
 
 #[derive(Debug)]
@@ -30,21 +31,28 @@ impl Plugin for ImageSpritePlugin {
     }
 
     fn finish(&self, app: &mut App) {
-        let Some(render_app) = app.get_sub_app_mut(RenderApp) else { return; };
+        let Some(render_app) = app.get_sub_app_mut(RenderApp) else {
+            return;
+        };
         render_app
-            .add_systems(RenderStartup, rsys_init_draw_image_function.after(rsys_init_charmi_bind_group_layouts).after(rsys_init_charmi_functions))
             .add_systems(
-            Render,
-            (
+                RenderStartup,
+                rsys_init_draw_image_function
+                    .after(rsys_init_charmi_bind_group_layouts)
+                    .after(rsys_init_charmi_functions),
+            )
+            .add_systems(
+                Render,
                 (
-                    rsys_remove_unused_bind_groups,
-                    rsys_prepare_image_sprite_bind_groups,
-                )
-                    .chain()
-                    .in_set(RenderSystems::PrepareBindGroups),
-                rsys_queue_charmi_image_sprites.in_set(RenderSystems::Queue),
-            ),
-        );
+                    (
+                        rsys_remove_unused_bind_groups,
+                        rsys_prepare_image_sprite_bind_groups,
+                    )
+                        .chain()
+                        .in_set(RenderSystems::PrepareBindGroups),
+                    rsys_queue_charmi_image_sprites.in_set(RenderSystems::Queue),
+                ),
+            );
     }
 }
 
@@ -59,7 +67,8 @@ pub struct CharmiImageSprite {
 
 impl CharmiImageSprite {
     pub fn to_bytes(&self) -> Vec<u8> {
-        encase::StorageBuffer::<Vec<u8>>::content_of::<CharmiImage, Vec<u8>>(&self.image).expect("Should have no trouble converting CharmiImage to Vec<u8>")
+        encase::StorageBuffer::<Vec<u8>>::content_of::<CharmiImage, Vec<u8>>(&self.image)
+            .expect("Should have no trouble converting CharmiImage to Vec<u8>")
     }
 }
 
@@ -92,28 +101,28 @@ fn rsys_init_draw_image_function(
     mut commands: Commands,
     res_charmi_layouts: Res<CharmiBindGroupLayouts>,
     res_pipeline_cache: Res<PipelineCache>,
-    mut res_charmi_functions: ResMut<CharmiFunctions>
+    mut res_charmi_functions: ResMut<CharmiFunctions>,
 ) {
-        let pipeline = res_pipeline_cache.queue_compute_pipeline(ComputePipelineDescriptor {
-            label: Some("DrawImageFunction pipeline".into()),
-            layout: vec![
-                res_charmi_layouts.view_layout.clone(),
-                res_charmi_layouts.sprite_layout.clone(),
-                res_charmi_layouts.image_sprite_layout.clone(),
-            ],
-            shader: super::CHARMI_IMAGE_SPRITE_OPAQUE_SHADER_HANDLE,
-            shader_defs: Vec::new(),
-            entry_point: Some("main".into()), // None for default?
-            zero_initialize_workgroup_memory: false,
-            ..default()
-        });
+    let pipeline = res_pipeline_cache.queue_compute_pipeline(ComputePipelineDescriptor {
+        label: Some("DrawImageFunction pipeline".into()),
+        layout: vec![
+            res_charmi_layouts.view_layout.clone(),
+            res_charmi_layouts.sprite_layout.clone(),
+            res_charmi_layouts.image_sprite_layout.clone(),
+        ],
+        shader: super::CHARMI_IMAGE_SPRITE_OPAQUE_SHADER_HANDLE,
+        shader_defs: Vec::new(),
+        entry_point: Some("main".into()), // None for default?
+        zero_initialize_workgroup_memory: false,
+        ..default()
+    });
 
-        let function = DrawImageFunction {
-            function_id: CharmiFunctionId::new(),
-            pipeline,
-        };
-        res_charmi_functions.insert(function.function_id, Box::new(function.clone()));
-        commands.insert_resource(function);
+    let function = DrawImageFunction {
+        function_id: CharmiFunctionId::new(),
+        pipeline,
+    };
+    res_charmi_functions.insert(function.function_id, Box::new(function.clone()));
+    commands.insert_resource(function);
 }
 
 impl CharmiFunction for DrawImageFunction {

@@ -1,6 +1,5 @@
-use crate::{CharCell, CharmiImage};
-
 use super::CharmiColor;
+use crate::{CharCell, CharmiImage};
 
 /// Basically just a CharCell without a char.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

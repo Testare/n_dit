@@ -1,6 +1,7 @@
+use std::collections::HashMap;
+
 use charmi_core::{CharmiDef, ColorDef};
 use proc_macro2::Span;
-use std::collections::HashMap;
 use toml::{Table, Value};
 use unicode_width::UnicodeWidthStr;
 
