@@ -31,6 +31,8 @@ impl<'a> AddToGrid for EntityCommands<'a> {
 }
 
 impl EntityCommand for AddToGridCommand {
+    type Out = ();
+
     fn apply(self, mut entity: EntityWorldMut) {
         let AddToGridCommand {
             grid_entity,

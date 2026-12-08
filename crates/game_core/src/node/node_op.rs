@@ -4,7 +4,7 @@ use std::borrow::Cow;
 
 use bevy::ecs::query::QueryData;
 use bevy::reflect::TypePath;
-use bevy::scene::DynamicScene;
+use bevy::world_serialization::{DynamicWorld, DynamicWorldRoot};
 use bevy_yarnspinner::prelude::DialogueRunner;
 
 use self::daddy::Daddy;
@@ -15,14 +15,13 @@ use crate::card::{
     NO_OP_ACTION_ID,
 };
 use crate::configuration::PlayerConfiguration;
+use crate::dialog::DialogTrigger;
 use crate::entity_grid::Square;
 use crate::node::{
-    key, AccessPoint, AccessPointLoadingRule, ActiveCurio, Curio, CurrentTurn, InNode, IsReadyToGo,
+    AccessPoint, AccessPointLoadingRule, ActiveCurio, Curio, CurrentTurn, InNode, IsReadyToGo,
     IsTapped, MovesTaken, NoOpAction, Node, NodePiece, OnTeam, Pickup, PlayedCards, Team,
-    TeamPhase, TeamStatus, Teams, VictoryStatus,
+    TeamPhase, TeamStatus, Teams, VictoryStatus, key,
 };
-use bevy::ecs::query::Has;
-use crate::dialog::DialogTrigger;
 use crate::op::{
     CoreOps, InTutorial, Op, OpError, OpErrorUtils, OpImplResult, OpRegistrar, TutorialOp,
     TutorialState,
@@ -31,6 +30,7 @@ use crate::player::{Ncp, Player};
 use crate::prelude::*;
 use crate::quest::QuestStatus;
 use crate::registry::Reg;
+use bevy::ecs::query::Has;
 
 #[derive(Clone, Debug, Reflect)]
 pub enum NodeOp {
@@ -251,7 +251,10 @@ fn opsys_node_movement(
             .put(key::REMAINING_MOVES, remaining_moves)
             .critical()?;
         if in_tutorial.is_some() {
-            evw_dialog_triggers.write(DialogTrigger(player, "tutorial::node::move_active_curio".to_owned()));
+            evw_dialog_triggers.write(DialogTrigger(
+                player,
+                "tutorial::node::move_active_curio".to_owned(),
+            ));
         }
         if movement_speed == **curio_q.moves_taken
             && curio_q
@@ -461,8 +464,14 @@ fn opsys_node_action(
             }
         }
 
-        if q_in_tutorial.get(player).is_ok_and(|in_tutorial| in_tutorial) {
-            evw_dialog_triggers.write(DialogTrigger(player, "tutorial::node::perform_curio_action".to_owned()));
+        if q_in_tutorial
+            .get(player)
+            .is_ok_and(|in_tutorial| in_tutorial)
+        {
+            evw_dialog_triggers.write(DialogTrigger(
+                player,
+                "tutorial::node::perform_curio_action".to_owned(),
+            ));
         }
         Ok(metadata)
     } else {
@@ -493,7 +502,10 @@ fn opsys_node_activate(
         let in_tutorial = q_in_tutorial.get(player).ok().flatten();
         node_op.check_tutorial_advanced(&q_tutorials, in_tutorial, |_, path| {
             if let [_, _, name_constraint, ..] = path {
-                let name = q_curio_names.get(curio_id).map(|n| n.as_str()).unwrap_or("");
+                let name = q_curio_names
+                    .get(curio_id)
+                    .map(|n| n.as_str())
+                    .unwrap_or("");
                 Ok(name.eq_ignore_ascii_case(name_constraint))
             } else {
                 Ok(true)
@@ -533,7 +545,10 @@ fn opsys_node_activate(
         }
         *active_curio = Some(curio_id);
         if in_tutorial.is_some() {
-            evw_dialog_triggers.write(DialogTrigger(player, "tutorial::node::activate_curio".to_owned()));
+            evw_dialog_triggers.write(DialogTrigger(
+                player,
+                "tutorial::node::activate_curio".to_owned(),
+            ));
         }
         Ok(metadata)
     } else {
@@ -584,7 +599,9 @@ fn opsys_node_access_point(
             .map_err(|_| "Cannot find that card or it is not loaded".invalid())?;
         node_op.check_tutorial_advanced(&q_tutorials, in_tutorial, |_, path| {
             if let [_, _, name_constraint, ..] = path {
-                Ok(card_q.nickname_or_name().eq_ignore_ascii_case(name_constraint))
+                Ok(card_q
+                    .nickname_or_name()
+                    .eq_ignore_ascii_case(name_constraint))
             } else {
                 Ok(true)
             }
@@ -624,7 +641,10 @@ fn opsys_node_access_point(
     access_point.card = next_card_id;
 
     if matches!(node_op, NodeOp::LoadAccessPoint { .. }) && in_tutorial.is_some() {
-        evw_dialog_triggers.write(DialogTrigger(player, "tutorial::node::load_access_point".to_owned()));
+        evw_dialog_triggers.write(DialogTrigger(
+            player,
+            "tutorial::node::load_access_point".to_owned(),
+        ));
     }
     Ok(metadata)
 }
@@ -726,8 +746,14 @@ fn opsys_node_ready(
         *players.get_mut(player).unwrap().3 = true;
     };
 
-    if q_in_tutorial.get(player).is_ok_and(|in_tutorial| in_tutorial) {
-        evw_dialog_triggers.write(DialogTrigger(player, "tutorial::node::ready_to_go".to_owned()));
+    if q_in_tutorial
+        .get(player)
+        .is_ok_and(|in_tutorial| in_tutorial)
+    {
+        evw_dialog_triggers.write(DialogTrigger(
+            player,
+            "tutorial::node::ready_to_go".to_owned(),
+        ));
     }
     Ok(metadata)
 }
@@ -821,9 +847,9 @@ fn opsys_node_enter_battle(
         // Should I prompt player upon leaving a node if they would like to save their progress?
         if !node_already_open {
             if let Some(path) = res_reg_nodes.get(node_sid.to_string().as_str()) {
-                let node_asset_handle: Handle<DynamicScene> = res_asset_server.load(path);
+                let node_asset_handle: Handle<DynamicWorld> = res_asset_server.load(path);
                 commands.spawn((
-                    DynamicSceneRoot(node_asset_handle),
+                    DynamicWorldRoot(node_asset_handle),
                     ChildOf(**res_daddy_node),
                 ));
             } else {
@@ -1038,7 +1064,10 @@ fn opsys_node_undo(
             }
         }
     }
-    if q_in_tutorial.get(player_id).is_ok_and(|in_tutorial| in_tutorial) {
+    if q_in_tutorial
+        .get(player_id)
+        .is_ok_and(|in_tutorial| in_tutorial)
+    {
         evw_dialog_triggers.write(DialogTrigger(player_id, "tutorial::node::undo".to_owned()));
     }
     Ok(undo_metadata)

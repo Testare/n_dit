@@ -1,8 +1,13 @@
-use bevy::ecs::{entity::{EntityHashMap, EntityHashSet}, system::SystemId};
+use bevy::ecs::{
+    entity::{EntityHashMap, EntityHashSet},
+    system::SystemId,
+};
 use bevy_yarnspinner::prelude::DialogueRunner;
 
 use crate::{
-    op::{Op, OpError, OpErrorUtils}, player::Player, prelude::*
+    op::{Op, OpError, OpErrorUtils},
+    player::Player,
+    prelude::*,
 };
 
 // TODO potentially move this module out of op, despite its strong reliance on op, op doesn't really rely on it.
@@ -17,8 +22,7 @@ impl Plugin for TutorialPlugin {
             .register_type::<TutorialId>()
             .register_type::<TutorialIndicatorName>()
             .add_event::<TutorialIndication>()
-            .add_systems(PreUpdate, sys_add_tutorial_commands_to_player)
-            ;
+            .add_systems(PreUpdate, sys_add_tutorial_commands_to_player);
     }
 }
 
@@ -79,7 +83,6 @@ pub struct TutorialIndication(pub Entity);
 #[reflect(Component)]
 pub struct TutorialIndicatorName(pub String);
 
-
 pub trait TutorialOp: Op + Sized {
     fn can_perform_during_tutorial(
         &self,
@@ -93,7 +96,9 @@ pub trait TutorialOp: Op + Sized {
         in_tutorial: Option<&InTutorial>,
     ) -> Result<(), OpError> {
         self.check_tutorial_advanced(q_tutorials, in_tutorial, |_, _| {
-            log::error!("Tutorial op check used simple check, but the TutorialOp invoked the advanced check");
+            log::error!(
+                "Tutorial op check used simple check, but the TutorialOp invoked the advanced check"
+            );
             Ok(false)
         })
     }
@@ -142,29 +147,36 @@ fn bind_set_tutorial_state(
     player_id: Entity,
     commands: &mut Commands,
 ) -> SystemId<In<(String, Option<String>, Option<String>)>, ()> {
-    commands.register_system(move |
-        In((s0, s1, s2)): In<(String, Option<String>, Option<String>)>,
-        q_in_tutorial: Query<&InTutorial>,
-        mut q_tutorial_state: Query<&mut TutorialState>,
-    | {
-        let Ok(&InTutorial(tutorial_entity)) = q_in_tutorial.get(player_id) else {
-            log::error!("set_tutorial_state: player {player_id:?} is not in a tutorial");
-            return;
-        };
-        let Ok(mut tutorial_state) = q_tutorial_state.get_mut(tutorial_entity) else {
-            log::error!("set_tutorial_state: tutorial entity {tutorial_entity:?} has no TutorialState");
-            return;
-        };
-        tutorial_state.0 = [Some(s0), s1, s2].into_iter().flatten().collect();
-        log::debug!("TutorialState updated to {:?}", &tutorial_state.0);
-    })
+    commands.register_system(
+        move |In((s0, s1, s2)): In<(String, Option<String>, Option<String>)>,
+              q_in_tutorial: Query<&InTutorial>,
+              mut q_tutorial_state: Query<&mut TutorialState>| {
+            let Ok(&InTutorial(tutorial_entity)) = q_in_tutorial.get(player_id) else {
+                log::error!("set_tutorial_state: player {player_id:?} is not in a tutorial");
+                return;
+            };
+            let Ok(mut tutorial_state) = q_tutorial_state.get_mut(tutorial_entity) else {
+                log::error!(
+                    "set_tutorial_state: tutorial entity {tutorial_entity:?} has no TutorialState"
+                );
+                return;
+            };
+            tutorial_state.0 = [Some(s0), s1, s2].into_iter().flatten().collect();
+            log::debug!("TutorialState updated to {:?}", &tutorial_state.0);
+        },
+    )
 }
 
 fn sys_add_tutorial_commands_to_player(
     mut commands: Commands,
     mut tutorial_indicate_ids: Local<EntityHashMap<SystemId<In<String>, ()>>>,
-    mut set_tutorial_state_ids: Local<EntityHashMap<SystemId<In<(String, Option<String>, Option<String>)>, ()>>>,
-    mut q_player_dr: Query<(Entity, &mut DialogueRunner), (With<Player>, Without<TutorialCommandsAdded>)>
+    mut set_tutorial_state_ids: Local<
+        EntityHashMap<SystemId<In<(String, Option<String>, Option<String>)>, ()>>,
+    >,
+    mut q_player_dr: Query<
+        (Entity, &mut DialogueRunner),
+        (With<Player>, Without<TutorialCommandsAdded>),
+    >,
 ) {
     // Could be a memory leak here if we make this massively multiplayer
     for (player_id, mut dr) in q_player_dr.iter_mut() {
@@ -175,8 +187,10 @@ fn sys_add_tutorial_commands_to_player(
             .entry(player_id)
             .or_insert_with(|| bind_set_tutorial_state(player_id, &mut commands));
 
-        dr.commands_mut().add_command("tutorial_indicate", tutorial_indicate_id);
-        dr.commands_mut().add_command("set_tutorial_state", set_tutorial_state_id);
+        dr.commands_mut()
+            .add_command("tutorial_indicate", tutorial_indicate_id);
+        dr.commands_mut()
+            .add_command("set_tutorial_state", set_tutorial_state_id);
         commands.entity(player_id).insert(TutorialCommandsAdded);
     }
 }

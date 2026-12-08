@@ -70,7 +70,7 @@ pub struct CardDefinition {
     tags: Vec<String>,
 }
 
-#[derive(Default)]
+#[derive(Default, TypePath)]
 pub struct ActionAssetLoader;
 
 impl AssetLoader for ActionAssetLoader {
@@ -110,7 +110,7 @@ impl AssetLoader for ActionAssetLoader {
             if let Err(err_msg) = validations::validate_action_effects_match_target(&def) {
                 log::error!("{}", err_msg);
             } else {
-                load_context.labeled_asset_scope(id, |_| def);
+                load_context.labeled_asset_scope(id, |_| Ok::<_, std::convert::Infallible>(def));
             }
         }
         Ok(())
@@ -121,7 +121,7 @@ impl AssetLoader for ActionAssetLoader {
     }
 }
 
-#[derive(Default)]
+#[derive(Default, TypePath)]
 pub struct CardAssetLoader;
 
 impl AssetLoader for CardAssetLoader {
@@ -144,7 +144,8 @@ impl AssetLoader for CardAssetLoader {
                 for action_path in def.actions.into_iter() {
                     actions.push(lc.load(action_path.to_string()));
                 }
-                CardDefinition {
+                // TODO Rust 1.100 - replace Infallible with "!"
+                Ok::<_, std::convert::Infallible>(CardDefinition {
                     id: id.clone(),
                     actions,
                     short_name: def.short_name.unwrap_or(id),
@@ -153,7 +154,7 @@ impl AssetLoader for CardAssetLoader {
                     movement_speed: def.speed,
                     prevent_no_op: def.prevent_no_op,
                     tags: def.tags,
-                }
+                })
             });
         }
 

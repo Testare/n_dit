@@ -264,6 +264,7 @@ impl GridPoints for UVec2 {
 }
 
 /// Future improvement: iter methods for when there are multiple results
+// TODO probably remove this, find a better solution with relationships
 #[derive(Debug, SystemParam)]
 pub struct IndexedQuery<'w, 's, I, Q, F = ()>(
     Query<'w, 's, (&'static I, Entity)>,
@@ -307,7 +308,7 @@ where
     pub fn get_for(
         &self,
         index: Entity,
-    ) -> Result<<<Q as QueryData>::ReadOnly as QueryData>::Item<'_>, QueryEntityError> {
+    ) -> Result<<<Q as QueryData>::ReadOnly as QueryData>::Item<'_, '_>, QueryEntityError> {
         // TODO with relationships, we should replace IndexedQuery's working. In the
         let id = self.id_for(index).unwrap_or(Entity::PLACEHOLDER);
         self.1.get(id)
@@ -316,7 +317,7 @@ where
     pub fn get_for_mut(
         &mut self,
         index: Entity,
-    ) -> Result<<Q as QueryData>::Item<'_>, QueryEntityError> {
+    ) -> Result<<Q as QueryData>::Item<'_, '_>, QueryEntityError> {
         let id = self.id_for(index).unwrap_or(Entity::PLACEHOLDER);
         self.1.get_mut(id)
     }

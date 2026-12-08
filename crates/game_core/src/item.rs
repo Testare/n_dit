@@ -13,7 +13,7 @@ pub const MAX_MON: u32 = 100_000_000;
 
 pub mod key {
     use bevy::ecs::entity::Entity;
-    use typed_key::{typed_key, Key};
+    use typed_key::{Key, typed_key};
 
     pub const CARD_ID: Key<Entity> = typed_key!("card_id");
     pub const NEW_CARD: Key<bool> = typed_key!("new_card");

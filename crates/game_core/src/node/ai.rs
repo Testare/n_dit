@@ -1,5 +1,5 @@
-use std::sync::mpsc::{Receiver, SendError, Sender, TryRecvError};
 use std::sync::Mutex;
+use std::sync::mpsc::{Receiver, SendError, Sender, TryRecvError};
 use std::time::Duration;
 
 use bevy::ecs::query::QueryData;
@@ -7,11 +7,11 @@ use bevy::tasks::{AsyncComputeTaskPool, Task};
 use bevy::time::Time;
 
 use super::{Curio, CurrentTurn, Node, NodeOp, NodePiece, OnTeam};
+use crate::NDitCoreSet;
 use crate::card::{Action, ActionEffect, ActionRange, Actions, MovementSpeed, NO_OP_ACTION_ID};
 use crate::op::CoreOps;
 use crate::player::Player;
 use crate::prelude::*;
-use crate::NDitCoreSet;
 
 pub struct NodeAiPlugin;
 

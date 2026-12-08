@@ -1,9 +1,9 @@
 use super::NodeOp;
+use crate::NDitCoreSet;
 use crate::node::{OnTeam, Team};
 use crate::op::OpResult;
 use crate::player::Player;
 use crate::prelude::*;
-use crate::NDitCoreSet;
 
 #[derive(Debug, Default)]
 pub struct NodeOpUndoPlugin {
@@ -23,8 +23,8 @@ impl Plugin for NodeOpUndoPlugin {
     }
 }
 
-#[derive(Clone, Copy, Component, Debug, Default, Resource, Reflect)]
-#[reflect(Component)]
+#[derive(Clone, Copy, Debug, Default, Resource, Reflect)]
+#[reflect(Resource)]
 pub enum UndoDepth {
     OnlyMovement,
     #[default]
@@ -47,6 +47,7 @@ pub fn sys_add_undo_queue(
 pub fn sys_record_node_ops(
     mut evr_node_op: EventReader<OpResult<NodeOp>>,
     q_player: Query<&OnTeam, With<Player>>,
+    res_undo_depth: Res<UndoDepth>,
     mut q_team: Query<(NameOrEntity, &mut NodeUndoStack), With<Team>>,
 ) {
     for op_result in evr_node_op.read() {
@@ -56,11 +57,17 @@ pub fn sys_record_node_ops(
             let (_, mut undo_queue) = q_team.get_mut(team_id).ok()?;
             match op_result.op() {
                 NodeOp::ActivateCurio { .. } => {
-                    undo_queue.0.clear();
+                    // TODO confirm this resource behavior works as expected
+                    if matches!(*res_undo_depth, UndoDepth::ActionAndMovement) {
+                        undo_queue.0.clear();
+                    }
                     undo_queue.0.push(op_result.clone());
                 },
-                NodeOp::MoveActiveCurio { .. } | NodeOp::PerformCurioAction { .. } => {
-                    undo_queue.0.push(op_result.clone())
+                NodeOp::PerformCurioAction { .. } => undo_queue.0.push(op_result.clone()),
+                NodeOp::MoveActiveCurio { .. } => {
+                    if matches!(*res_undo_depth, UndoDepth::OnlyMovement) {
+                        undo_queue.0.push(op_result.clone())
+                    }
                 },
                 NodeOp::EnterNode(_) => {},
                 _ => {

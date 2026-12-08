@@ -12,7 +12,7 @@ use crate::player::Player;
 use crate::prelude::*;
 
 pub mod key {
-    use typed_key::{typed_key, Key};
+    use typed_key::{Key, typed_key};
 
     pub const ITEM_NAME: Key<String> = typed_key!("item_name");
 }

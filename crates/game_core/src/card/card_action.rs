@@ -14,7 +14,7 @@ use crate::prelude::*;
 // It is used by node-op, it is exported as part of the card module,
 // but it is specific to card actions
 pub mod key {
-    use typed_key::{typed_key, Key};
+    use typed_key::{Key, typed_key};
 
     use super::*;
 

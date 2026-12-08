@@ -182,7 +182,7 @@ impl From<Metadata> for HashMap<String, Value> {
 mod test {
     use std::collections::HashMap;
 
-    use typed_key::{typed_key, Key};
+    use typed_key::{Key, typed_key};
 
     use super::Metadata;
 
@@ -207,6 +207,9 @@ mod test {
             })
             .unwrap();
         let result = serde_json::to_string(&metadata).unwrap();
-        assert_eq!("{\"m\":{\"foo\":\"bar\",\"what\":\"hey\",\"whata\":\"hey\"},\"key1\":343,\"inner_metadata\":{\"key1\":143}}", result);
+        assert_eq!(
+            "{\"m\":{\"foo\":\"bar\",\"what\":\"hey\",\"whata\":\"hey\"},\"key1\":343,\"inner_metadata\":{\"key1\":143}}",
+            result
+        );
     }
 }

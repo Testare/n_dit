@@ -3,7 +3,7 @@ pub mod tutorial;
 
 use std::marker::PhantomData;
 
-use bevy::ecs::system::{ExclusiveSystemParamFunction, StaticSystemParam, SystemId};
+use bevy::ecs::system::{SystemParamFunction, StaticSystemParam, SystemId};
 use bevy::reflect::TypePath;
 pub use executor::{OpExecutor, OpExecutorPlugin, OpExecutorResource};
 use thiserror::Error;
@@ -60,7 +60,7 @@ impl<T: Op + TypePath + FromReflect> Default for OpPlugin<T> {
 impl<T: Op + TypePath + FromReflect> Plugin for OpPlugin<T> {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, sys_register_op::<T>)
-            .add_event::<OpResult<T>>();
+            .add_message::<OpResult<T>>();
     }
 }
 
@@ -95,7 +95,7 @@ impl<'a, O: Op + TypePath + FromReflect> OpRegistrar<'a, O> {
 
     pub fn register_op_exclusive<M: 'static, S>(&mut self, opsys: S) -> &mut Self
     where
-        S: ExclusiveSystemParamFunction<M, In = In<(Entity, O)>, Out = Result<Metadata, OpError>>,
+        S: SystemParamFunction<M, In = In<(Entity, O)>, Out = Result<Metadata, OpError>>,
     {
         let sys = wrap_exclusive_op_system(self.0, opsys);
         let sys_id = self.0.register_system(sys);
@@ -132,7 +132,7 @@ fn wrap_exclusive_op_system<S, M, O>(
     op_sys: S,
 ) -> impl FnMut(In<OpRequest>, &mut World) + use<S, M, O>
 where
-    S: ExclusiveSystemParamFunction<M, In = In<(Entity, O)>, Out = Result<Metadata, OpError>>,
+    S: SystemParamFunction<M, In = In<(Entity, O)>, Out = Result<Metadata, OpError>>,
     M: 'static,
     O: Op + FromReflect,
 {
@@ -152,7 +152,7 @@ where
             op: *reflect_op.downcast().unwrap(),
             result,
         };
-        world.send_event(res);
+        world.write_message(res);
     }
 }
 
@@ -224,7 +224,7 @@ impl From<&str> for OpError {
     }
 }
 
-#[derive(Clone, Debug, Event, getset::CopyGetters, getset::Getters)]
+#[derive(Clone, Debug, Message, getset::CopyGetters, getset::Getters)]
 pub struct OpResult<O> {
     #[getset(get_copy = "pub")]
     pub source: Entity,

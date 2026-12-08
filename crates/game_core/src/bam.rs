@@ -22,7 +22,7 @@ pub struct BamHandle(pub Handle<BevyAssetManifest>);
 #[derive(Asset, Debug, Default, TypePath)]
 pub struct BevyAssetManifest(pub Vec<Handle<LoadedUntypedAsset>>);
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, TypePath)]
 struct BevyAssetManifestLoader;
 
 impl AssetLoader for BevyAssetManifestLoader {
@@ -37,7 +37,7 @@ impl AssetLoader for BevyAssetManifestLoader {
     ) -> Result<Self::Asset, Self::Error> {
         let mut file_contents = String::new();
         reader.read_to_string(&mut file_contents).await?;
-        let mut root_path_buf = load_context.path().to_owned();
+        let mut root_path_buf = load_context.path().path().to_owned();
         root_path_buf.pop();
         let root_path: Arc<Path> = root_path_buf.as_path().into();
         let asset_handles = file_contents
@@ -46,7 +46,7 @@ impl AssetLoader for BevyAssetManifestLoader {
                 let mut pathbuf = root_path.to_path_buf();
                 pathbuf.push(line);
                 log::trace!("BAM asset: {:?}", pathbuf);
-                load_context.loader().with_unknown_type().load(pathbuf)
+                load_context.load_builder().load_untyped(pathbuf)
             })
             .collect();
         Ok(BevyAssetManifest(asset_handles))

@@ -7,18 +7,18 @@ use std::sync::{Arc, Mutex};
 use bevy::ecs::entity::{EntityHashMap, EntityHashSet, MapEntities};
 use bevy::ecs::reflect::AppTypeRegistry;
 use bevy::ecs::schedule::ScheduleLabel;
-use bevy::scene::serde::SceneDeserializer;
-use bevy::scene::{ron, SceneFilter};
+use bevy::world_serialization::WorldFilter;
+use bevy::world_serialization::serde::WorldDeserializer;
 use freeform::SerdeScheme;
-use serde::de::DeserializeSeed;
 use serde::Serialize;
+use serde::de::DeserializeSeed;
 use typed_key::Key;
 
 use crate::op::{Op, OpError, OpErrorUtils, OpImplResult, OpPlugin};
 use crate::prelude::*;
 
 mod key {
-    use typed_key::{typed_key, Key};
+    use typed_key::{Key, typed_key};
 
     pub const SCENE: Key<String> = typed_key!("scene");
 }
@@ -205,13 +205,13 @@ impl SaveData {
             event.apply(&mut metadata, &mut entity_set)
         }
         let save_filter = world.resource::<SaveFilter>().deref().clone();
-        let scene = bevy::scene::DynamicSceneBuilder::from_world(world)
+        let registry = &world.resource::<AppTypeRegistry>().read();
+        let scene = bevy::world_serialization::DynamicWorldBuilder::from_world(world, registry)
             .with_component_filter(save_filter.clone())
             .with_resource_filter(save_filter)
             .extract_entities(entity_set.into_iter())
             .build();
-        let registry = world.resource::<AppTypeRegistry>();
-        let save_data = scene.serialize(&registry.read())?;
+        let save_data = scene.serialize(registry)?;
         metadata
             .put(key::SCENE, save_data)
             .expect("should be easy to serialize a string");
@@ -262,11 +262,11 @@ impl std::fmt::Debug for SaveEvent {
 }
 
 #[derive(Debug, Resource, Deref, DerefMut)]
-pub struct SaveFilter(SceneFilter);
+pub struct SaveFilter(WorldFilter);
 
 impl Default for SaveFilter {
     fn default() -> Self {
-        Self(SceneFilter::deny_all().allow::<Name>())
+        Self(WorldFilter::deny_all().allow::<Name>())
     }
 }
 
@@ -334,11 +334,16 @@ pub fn opsys_load_op(In((_source, op)): In<(Entity, SaveOp)>, world: &mut World)
 
     let registry = world.resource::<AppTypeRegistry>();
     let mut scene_de = ron::Deserializer::from_str(&scene_ron).critical()?;
-    let scene = (SceneDeserializer {
-        type_registry: &registry.read(),
-    })
-    .deserialize(&mut scene_de)
-    .critical()?;
+    let scene = world.run_system_with(
+        |In(deserializer): In<&mut ron::Deserializer>, type_registry: Res<AppTypeRegistry>, mut asset_server: ResMut<AssetServer>| {
+            (WorldDeserializer {
+                type_registry: &registry.read(),
+                load_from_path: &mut *asset_server,
+            })
+            .deserialize(deserializer)
+            .critical()?;
+        }, &mut scene_de
+    );
 
     let mut entity_map = EntityHashMap::<Entity>::default();
 

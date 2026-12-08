@@ -156,7 +156,7 @@ impl FromWorld for Registries {
     }
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, TypePath)]
 struct RegistryTomlAssetLoader;
 
 #[derive(Debug, Error)]
@@ -181,7 +181,7 @@ impl AssetLoader for RegistryTomlAssetLoader {
         let mut value_str = String::new();
         reader.read_to_string(&mut value_str).await?;
         let mut registry_file = toml::from_str::<RegistryTomlFile>(value_str.as_str())?;
-        registry_file.source_file = load_context.path().to_path_buf();
+        registry_file.source_file = load_context.path().path().to_path_buf();
         Ok(registry_file)
     }
 
