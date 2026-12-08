@@ -325,7 +325,6 @@ impl CharmiImage {
             })
             .flat_map(|cache_image| cache_image.cells.chunks(cache_image.width as usize))
             .collect();
-        let mut last_line: Option<usize> = None;
         for (i, line) in self.cells.chunks(self.width as usize).enumerate() {
             // TODO add argument to start i at some other number.
             if cache_lines.get(i) == Some(&line) {
@@ -333,10 +332,7 @@ impl CharmiImage {
             }
             let mut last_bg = None;
             let mut last_fg = None;
-            if i == 0 || last_line != Some(i - 1) {
-                queue!(buffer, crossterm::cursor::MoveTo(0, i as u16),)?;
-            }
-            last_line = Some(i);
+            queue!(buffer, crossterm::cursor::MoveTo(0, i as u16),)?;
             for datum in line.iter().take((self.width * self.height) as usize) {
                 if datum.ch == Self::SUPPRESSED_CHAR {
                     continue;

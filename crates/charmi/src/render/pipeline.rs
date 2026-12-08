@@ -8,11 +8,10 @@ use bevy::render::globals::GlobalsBuffer;
 use bevy::render::render_resource::{
     AsBindGroup, BindGroupEntries, BindGroupLayoutEntries, ComputePass, ComputePassDescriptor, PipelineCache, ShaderStages,
 };
-use bevy::render::renderer::{RenderContext, RenderDevice};
+use bevy::render::renderer::{FlushCommands, RenderContext, RenderDevice, RenderGraphSystems};
 use bevy::render::{Render, RenderApp, RenderSystems, RenderStartup};
 use bevy::utils::define_atomic_id;
 use bevy::render::render_resource::binding_types::{storage_buffer, uniform_buffer};
-use bevy::core_pipeline::Core2d;
 
 use bevy::render::globals::GlobalsUniform;
 
@@ -44,7 +43,10 @@ impl Plugin for CharmiRenderPipelinePlugin {
                 ),
             )
             // TODO Create CoreCharmi schedule?
-            .add_systems(Core2d, rsys_main_pass_ch);
+            .add_systems(RenderGraph, (
+                    rsys_main_pass_ch.in_set(RenderGraphSystems::Render),
+                    (|mut flush: FlushCommands| flush.flush()).in_set(RenderGraphSystems::Submit))
+                );
     }
 }
 

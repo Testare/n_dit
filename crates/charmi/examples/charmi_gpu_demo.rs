@@ -107,6 +107,7 @@ fn setup(
     mut ast_buffers: ResMut<Assets<ShaderBuffer>>,
     mut mat: ResMut<Assets<SegmentedUiMaterialCh>>,
     mut mat_textbox: ResMut<Assets<RainbowTextBoxMaterialCh>>,
+    mut res_default_layer: Res<DefaultRenderLayer>,
 ) {
     let text_buffer = ast_buffers.add(ShaderBuffer::from((*LAZY_TEXT_2).clone()));
     log::info!("LAZY TEXT ->{LAZY_TEXT:?}");
@@ -200,6 +201,7 @@ fn setup(
     ));
     commands.spawn((
         MaterialPaneCh(text_box_asset.clone()),
+        RenderedBy(**res_default_layer),
         TransformCh {
             scale: UVec2 { x: 3, y: 4 },
             position: IVec3 { x: 0, y: 2, z: 0 },
@@ -207,6 +209,7 @@ fn setup(
     ));
     commands.spawn((
         MaterialPaneCh(text_box_asset.clone()),
+        RenderedBy(**res_default_layer),
         TransformCh {
             scale: UVec2 { x: 17, y: 3 },
             position: IVec3 { x: 2, y: 0, z: 0 },
@@ -214,6 +217,7 @@ fn setup(
     ));
     commands.spawn((
         MaterialPaneCh(text_box_asset.clone()),
+        RenderedBy(**res_default_layer),
         TransformCh {
             scale: UVec2 { x: 17, y: 4 },
             position: IVec3 { x: 2, y: 2, z: 0 },
@@ -221,6 +225,7 @@ fn setup(
     ));
     commands.spawn((
         MaterialPaneCh(text_box_asset.clone()),
+        RenderedBy(**res_default_layer),
         TransformCh {
             scale: UVec2 { x: 16, y: 26 },
             position: IVec3 { x: 2, y: 5, z: 0 },
@@ -229,6 +234,7 @@ fn setup(
 
     commands.spawn((
         MaterialPaneCh(text_box_asset.clone()),
+        RenderedBy(**res_default_layer),
         TransformCh {
             scale: UVec2 { x: 25, y: 4 },
             position: IVec3 { x: 18, y: -1, z: 0 },
@@ -236,6 +242,7 @@ fn setup(
     ));
     commands.spawn((
         MaterialPaneCh(text_box_asset.clone()),
+        RenderedBy(**res_default_layer),
         TransformCh {
             scale: UVec2 { x: 24, y: 4 },
             position: IVec3 { x: 18, y: 2, z: 0 },
@@ -243,6 +250,7 @@ fn setup(
     ));
     commands.spawn((
         MaterialPaneCh(text_box_asset.clone()),
+        RenderedBy(**res_default_layer),
         TransformCh {
             scale: UVec2 { x: 18, y: 22 },
             position: IVec3 { x: 19, y: 6, z: 0 },
@@ -250,6 +258,7 @@ fn setup(
     ));
     commands.spawn((
         MaterialPaneCh(segmented_ui),
+        RenderedBy(**res_default_layer),
         TransformCh {
             scale: UVec2 { x: 1, y: 1 },
             position: IVec3 { x: 42, y: 31, z: 1 },
