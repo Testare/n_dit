@@ -308,16 +308,16 @@ where
     pub fn get_for(
         &self,
         index: Entity,
-    ) -> Result<<<Q as QueryData>::ReadOnly as QueryData>::Item<'_, '_>, QueryEntityError> {
+    ) -> Result<<<Q as QueryData>::ReadOnly as QueryData>::Item<'_, 's>, QueryEntityError> {
         // TODO with relationships, we should replace IndexedQuery's working. In the
         let id = self.id_for(index).unwrap_or(Entity::PLACEHOLDER);
         self.1.get(id)
     }
 
     pub fn get_for_mut(
-        &mut self,
+        & mut self,
         index: Entity,
-    ) -> Result<<Q as QueryData>::Item<'_, '_>, QueryEntityError> {
+    ) -> Result<<Q as QueryData>::Item<'_, 's>, QueryEntityError> {
         let id = self.id_for(index).unwrap_or(Entity::PLACEHOLDER);
         self.1.get_mut(id)
     }

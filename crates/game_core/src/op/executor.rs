@@ -1,6 +1,6 @@
 use std::marker::PhantomData;
 
-use bevy::ecs::schedule::ScheduleLabel;
+use bevy::ecs::{component::Mutable, schedule::ScheduleLabel};
 
 use super::{Op, OpRegistry, OpRequest};
 use crate::prelude::*;
@@ -53,7 +53,7 @@ impl<E, S, L: ScheduleLabel + Clone> OpExecutorPlugin<E, S, L> {
 
 impl<E, L: ScheduleLabel + Clone, S: SystemSet + Clone> Plugin for OpExecutorPlugin<E, S, L>
 where
-    E: Resource + Default + std::ops::DerefMut + std::ops::Deref<Target = OpExecutor>,
+    E: Resource<Mutability = Mutable> + Default + std::ops::DerefMut + std::ops::Deref<Target = OpExecutor>,
 {
     fn build(&self, app: &mut App) {
         app.init_resource::<E>();
@@ -112,7 +112,7 @@ impl OpExecutor {
     }
 }
 
-pub fn sys_perform_ops<E: Resource + std::ops::DerefMut + std::ops::Deref<Target = OpExecutor>>(
+pub fn sys_perform_ops<E: Resource<Mutability = Mutable> + std::ops::DerefMut + std::ops::Deref<Target = OpExecutor>>(
     world: &mut World,
 ) {
     // TODO make resource to get list of Ops to perform

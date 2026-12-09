@@ -11,7 +11,7 @@ pub use bevy::prelude::{
     Plugin, PostStartup, PostUpdate, PreStartup, PreUpdate, Query, Ref, Reflect, ReflectComponent,
     ReflectDeserialize, ReflectResource, ReflectSerialize, RemovedComponents, Res, ResMut,
     Resource, WorldAssetRoot, SpawnRelated, Startup, SystemParamFunction, SystemSet, TypePath, UVec2,
-    UVec3, UVec4, Update, Vec2, With, Without, World, children, default, Message,
+    UVec3, UVec4, Update, Vec2, With, Without, World, children, default, Message,  On
 };
 pub use bevy_query_ext::prelude::*;
 

@@ -79,7 +79,7 @@ impl<R: Registry> Reg<R> {
         key: String,
         priority: i32,
         value: R::Value,
-        evw_key_updates: &mut EventWriter<UpdatedRegistryKey<R>>,
+        evw_key_updates: &mut MessageWriter<UpdatedRegistryKey<R>>,
     ) {
         if !self.values.contains_key(&key) {
             if <R as Registry>::emit_change_events() {
@@ -117,7 +117,7 @@ impl<R: Registry> Default for Reg<R> {
 impl<R: Registry> Plugin for Reg<R> {
     fn build(&self, app: &mut App) {
         app.insert_resource(Self::default())
-            .add_event::<UpdatedRegistryKey<R>>()
+            .add_message::<UpdatedRegistryKey<R>>()
             .add_systems(PreUpdate, sys_consume_registry_file::<R>);
     }
 }
@@ -193,8 +193,8 @@ impl AssetLoader for RegistryTomlAssetLoader {
 fn sys_consume_registry_file<R: Registry>(
     mut reg: ResMut<Reg<R>>,
     mut ast_reg_files: ResMut<Assets<RegistryTomlFile>>,
-    mut evr_asset: EventReader<AssetEvent<RegistryTomlFile>>,
-    mut evw_reg_change: EventWriter<UpdatedRegistryKey<R>>,
+    mut evr_asset: MessageReader<AssetEvent<RegistryTomlFile>>,
+    mut evw_reg_change: MessageWriter<UpdatedRegistryKey<R>>,
 ) {
     for event in evr_asset.read() {
         match event {
@@ -203,7 +203,7 @@ fn sys_consume_registry_file<R: Registry>(
                 if reg_file.registry() != R::REGISTRY_NAME || reg_file.values().is_empty() {
                     continue;
                 }
-                let reg_file = ast_reg_files.get_mut(*id).unwrap();
+                let mut reg_file = ast_reg_files.get_mut(*id).unwrap();
                 let priority = reg_file.priority;
                 for (key, value) in reg_file.values_mut().drain() {
                     match value.try_into::<R::Value>() {
@@ -225,7 +225,7 @@ fn sys_consume_registry_file<R: Registry>(
     }
 }
 
-#[derive(Debug, Deref, Event)]
+#[derive(Debug, Deref, Message)]
 pub struct UpdatedRegistryKey<R> {
     #[deref]
     key: String,

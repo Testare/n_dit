@@ -1,4 +1,4 @@
-use bevy::ecs::query::{QueryData, QueryFilter};
+use bevy::ecs::query::{IterQueryData, QueryData, QueryFilter};
 use bevy::ecs::system::QueryLens;
 
 use crate::prelude::*;
@@ -20,7 +20,7 @@ impl ForPlayer {
     /// ### Panics
     /// Panics if Q does not have &ForPlayer
     pub fn get<'a, 'b, Q: QueryData, F: QueryFilter>(
-        query: &'a mut Query<Q, F>,
+        query: &'a mut Query<'_, 'b, Q, F>,
         player_id: Entity,
     ) -> Option<<<Q as QueryData>::ReadOnly as QueryData>::Item<'a, 'b>> {
         let mut lens: QueryLens<&ForPlayer> = query.transmute_lens();
@@ -36,8 +36,8 @@ impl ForPlayer {
     /// Until entity relations comes up with a better API, this will help
     /// ### Panics
     /// Panics if Q does not have &ForPlayer
-    pub fn get_mut<'a, 'b, Q: QueryData, F: QueryFilter>(
-        query: &'a mut Query<Q, F>,
+    pub fn get_mut<'a, 'b, Q: IterQueryData, F: QueryFilter>(
+        query: &'a mut Query<'_, 'b, Q, F>,
         player_id: Entity,
     ) -> Option<<Q as QueryData>::Item<'a, 'b>> {
         let mut lens: QueryLens<&ForPlayer> = query.transmute_lens();

@@ -93,6 +93,7 @@ impl<'a, O: Op + TypePath + FromReflect> OpRegistrar<'a, O> {
         self
     }
 
+    #[deprecated]
     pub fn register_op_exclusive<M: 'static, S>(&mut self, opsys: S) -> &mut Self
     where
         S: SystemParamFunction<M, In = In<(Entity, O)>, Out = Result<Metadata, OpError>>,
@@ -107,26 +108,32 @@ impl<'a, O: Op + TypePath + FromReflect> OpRegistrar<'a, O> {
 
 fn wrap_op_system<S, M, O>(
     mut op_sys: S,
-) -> impl FnMut(In<OpRequest>, StaticSystemParam<S::Param>, EventWriter<OpResult<O>>)
+) -> impl FnMut(In<OpRequest>, StaticSystemParam<S::Param>, MessageWriter<OpResult<O>>)
 where
     S: SystemParamFunction<M, In = In<(Entity, O)>, Out = Result<Metadata, OpError>>,
     O: Op + FromReflect,
 {
     move |In(OpRequest { op, source }), param, mut evw| {
         let reflect_op = op.into_reflect();
+        // TOODO Doing some sketchy cloning here -0 Should I change it to just passing a reference?
+        // Or force Op toimplment Clone?
         let op: O =
-            FromReflect::from_reflect(&*reflect_op.to_dynamic()).expect("Unwrap should be good?");
+            FromReflect::from_reflect(&*reflect_op).expect("Unwrap should be good?");
+        let op2: O =
+            FromReflect::take_from_reflect(reflect_op).expect("Unwrap should be good?");
         // It would be nice if we could pass a reference of Op to the system instead, but that isn't working
-        let result = op_sys.run((source, op), param.into_inner());
+        let result = op_sys.run((source, op2), param.into_inner());
         let res = OpResult {
             source,
-            op: *reflect_op.downcast().unwrap(),
+            op, //: *reflect_op.downcast().unwrap(),
             result,
         };
         evw.write(res);
     }
 }
 
+#[deprecated] // TODO I think these can be replaced now that exclusive systems are the same as
+              // regular systems
 fn wrap_exclusive_op_system<S, M, O>(
     world: &mut World,
     op_sys: S,
@@ -140,9 +147,8 @@ where
     move |In(OpRequest { op, source }), world| {
         // let OpRequest { op, source, .. } = op_request;
         let reflect_op = op.into_reflect();
-        let reflect_type_path = reflect_op.reflect_type_path().to_string();
         let op: O =
-            FromReflect::from_reflect(&*reflect_op.to_dynamic()).expect("Unwrap should be good?");
+            FromReflect::from_reflect(&*reflect_op).expect("Unwrap should be good?");
         // It would be nice if we could pass a reference of Op to the system instead, but that isn't working
         let result = world
             .run_system_with(inner_system_id, (source, op))
@@ -287,7 +293,7 @@ mod test {
             ops.request(Entity::PLACEHOLDER, ExampleOp::ExampleTwo);
             ops.request(Entity::PLACEHOLDER, ExampleOp::ExampleTwo);
         })
-        .add_systems(PostUpdate, |mut evr: EventReader<OpResult<ExampleOp>>| {
+        .add_systems(PostUpdate, |mut evr: MessageReader<OpResult<ExampleOp>>| {
             let results: Vec<_> = evr.read().collect();
             assert!(
                 matches!(

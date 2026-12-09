@@ -185,7 +185,7 @@ impl ActionEffect {
     pub fn revert_effects(
         metadata: Metadata,
         grid: &mut Mut<EntityGrid>,
-        mut curio_props: QueryLens<(AsDerefMut<MaximumSize>, AsDerefMut<MovementSpeed>)>,
+        mut curio_props: QueryLens<(&mut MaximumSize, &mut MovementSpeed)>,
     ) -> Result<(), MetadataErr> {
         let target_pt = metadata.get_required(key::TARGET_POINT)?;
         let mut curio_props = curio_props.query();
@@ -212,13 +212,13 @@ impl ActionEffect {
         if let Some(old_capacity) = metadata.get_optional(key::OLD_TARGET_CAPACITY)? {
             let target_entity = metadata.get_required(key::TARGET_ENTITY)?;
             if let Ok((mut max_size, _)) = curio_props.get_mut(target_entity) {
-                *max_size = old_capacity;
+                **max_size = old_capacity;
             }
         }
         if let Some(old_movement) = metadata.get_optional(key::OLD_TARGET_MOVEMENT)? {
             let target_entity = metadata.get_required(key::TARGET_ENTITY)?;
             if let Ok((_, mut movement)) = curio_props.get_mut(target_entity) {
-                *movement = old_movement;
+                **movement = old_movement;
             }
         }
 

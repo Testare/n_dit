@@ -21,7 +21,7 @@ impl Plugin for TutorialPlugin {
             .register_type::<TutorialState>()
             .register_type::<TutorialId>()
             .register_type::<TutorialIndicatorName>()
-            .add_event::<TutorialIndication>()
+            .add_message::<TutorialIndication>()
             .add_systems(PreUpdate, sys_add_tutorial_commands_to_player);
     }
 }
@@ -70,7 +70,7 @@ impl TutorialId {
     }
 }
 
-#[derive(Debug, Event)]
+#[derive(Debug, Message)]
 pub struct TutorialIndication(pub Entity);
 
 /// Marker component for dynamically-spawned UI entities that cannot carry [`TutorialId`] at
@@ -123,7 +123,7 @@ pub trait TutorialOp: Op + Sized {
 fn bind_tutorial_indicate(player_id: Entity, commands: &mut Commands) -> SystemId<In<String>, ()> {
     commands.register_system(move |
         In(tutorial_id): In<String>,
-        mut evw_tutorial_indication: EventWriter<TutorialIndication>,
+        mut evw_tutorial_indication: MessageWriter<TutorialIndication>,
         q_tutorial_ids: Query<(&TutorialId, Entity)>,
         q_in_tutorial: Query<&InTutorial>,
     | {

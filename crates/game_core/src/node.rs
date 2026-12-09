@@ -511,7 +511,7 @@ impl VictoryStatus {
 
 pub fn sys_grant_pickups_on_node_exit(
     asset_server: Res<AssetServer>,
-    mut evr_node_op: EventReader<OpResult<NodeOp>>,
+    mut evr_node_op: MessageReader<OpResult<NodeOp>>,
     mut res_core_ops: ResMut<CoreOps>,
 ) {
     for node_op_result in evr_node_op.read() {

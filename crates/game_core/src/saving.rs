@@ -284,8 +284,8 @@ pub enum SaveOp {
 impl Op for SaveOp {
     fn register_systems(mut registrar: crate::op::OpRegistrar<Self>) {
         registrar
-            .register_op_exclusive(opsys_save_op)
-            .register_op_exclusive(opsys_load_op);
+            .register_op(opsys_save_op)
+            .register_op(opsys_load_op);
     }
 
     fn system_index(&self) -> usize {
@@ -332,18 +332,18 @@ pub fn opsys_load_op(In((_source, op)): In<(Entity, SaveOp)>, world: &mut World)
     let data: Metadata = serde_json::from_reader(file).critical()?;
     let scene_ron = data.get_required(key::SCENE).critical()?;
 
-    let registry = world.resource::<AppTypeRegistry>();
-    let mut scene_de = ron::Deserializer::from_str(&scene_ron).critical()?;
-    let scene = world.run_system_with(
-        |In(deserializer): In<&mut ron::Deserializer>, type_registry: Res<AppTypeRegistry>, mut asset_server: ResMut<AssetServer>| {
+    let scene = world.run_system_cached_with(
+        |In(scene_ron): In<String>, type_registry: Res<AppTypeRegistry>, mut asset_server: ResMut<AssetServer>| {
+
+            let mut scene_de = ron::Deserializer::from_str(&scene_ron).critical()?;
             (WorldDeserializer {
-                type_registry: &registry.read(),
+                type_registry: &type_registry.read(),
                 load_from_path: &mut *asset_server,
             })
-            .deserialize(deserializer)
-            .critical()?;
-        }, &mut scene_de
-    );
+            .deserialize(&mut scene_de)
+            .map_err(|e|format!("opsys_load_op Error deserializing: {e:?}").critical())
+        }, scene_ron
+    ).critical()??;
 
     let mut entity_map = EntityHashMap::<Entity>::default();
 

@@ -9,36 +9,31 @@ use bevy::{
 use crate::prelude::*;
 
 #[derive(Debug, Deref, Resource)]
-pub struct Daddy<T> {
+#[component(on_add)]
+pub struct Daddy<T: TypePath> {
     #[deref]
     entity: Entity,
     _phantom_data: PhantomData<fn(T) -> T>, // Invariant, but Sync+Send
 }
 
 /// We don't really have T
-unsafe impl<T> Send for Daddy<T> {}
-unsafe impl<T> Sync for Daddy<T> {}
+unsafe impl<T: TypePath> Send for Daddy<T> {}
+unsafe impl<T: TypePath> Sync for Daddy<T> {}
 
-#[derive(Debug, Deref, Resource)]
+#[derive(Resource, Debug, Default)]
 #[component(on_add)]
-pub struct Daddies(Entity);
-
-impl FromWorld for Daddies {
-    fn from_world(world: &mut World) -> Self {
-        let id = world.spawn(Name::new("Daddies")).id();
-        world.entity_mut(id).insert(Daddies(id));
-        Daddies(id)
-    }
-}
+pub struct Daddies;
 
 impl Daddies {
     fn on_add(mut world: DeferredWorld, context: HookContext) {
-        world.entity(context.entity).insert(Name::new("Daddies"))
+        world.commands().entity(context.entity)
+            .insert(Name::new("Daddies"));
     }
 }
 
-impl<T: TypePath> Default for Daddy<T> {
-    fn default() -> Self {
+impl <T: TypePath> FromWorld for Daddy<T> {
+    fn from_world(world: &mut World) -> Self {
+        world.init_resource::<Daddies>();
         Daddy {
             entity: Entity::PLACEHOLDER,
             _phantom_data: PhantomData::<fn(T) -> T>,
@@ -48,18 +43,17 @@ impl<T: TypePath> Default for Daddy<T> {
 
 impl<T: TypePath> Daddy<T> {
     fn on_add(mut world: DeferredWorld, context: HookContext) {
-        world.init_resource::<Daddies>();
-        let Ok(daddies_id) = world
-            .query_filtered::<Entity, With<Daddies>>()
-            .single(&world)
+        let Some(daddies_id) = world.resource_entity::<Daddies>()
         else {
-            error!("Unable to initialitize daddy - Daddies not found");
+            error!("Daddies should've been initialized by FromWorld, but it is not found");
             return;
         };
-        let mut daddy_entity = world.entity_mut(context.entity);
-        daddy_entity.insert((Name::new(format!("Daddy [{}]", T::type_path())),));
+        world.commands().entity(context.entity)
+            .insert((
+                    Name::new(format!("Daddy [{}]", T::type_path())),
+                    ChildOf(daddies_id))
+            );
 
-        let mut daddy = daddy_entity.get_components_mut::<Daddy<T>>().unwrap();
-        daddy.entity = context.entity;
+        world.entity_mut(context.entity).get_components_mut::<&mut Daddy<T>>().unwrap().entity = context.entity;
     }
 }

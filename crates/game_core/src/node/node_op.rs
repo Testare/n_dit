@@ -164,7 +164,7 @@ fn opsys_node_movement(
     team_phases: Query<&TeamPhase, With<Team>>,
     mut curios: Query<CurioQ, With<Curio>>,
     pickups: Query<&Pickup>,
-    mut evw_dialog_triggers: EventWriter<DialogTrigger>,
+    mut evw_dialog_triggers: MessageWriter<DialogTrigger>,
 ) -> OpImplResult {
     if let NodeOp::MoveActiveCurio { dir } = node_op {
         let mut metadata = Metadata::default();
@@ -310,7 +310,7 @@ fn opsys_node_action(
     )>,
     curio_teams: Query<AsDerefCopied<OnTeam>, With<Curio>>,
     q_in_tutorial: Query<Has<InTutorial>, With<Player>>,
-    mut evw_dialog_triggers: EventWriter<DialogTrigger>,
+    mut evw_dialog_triggers: MessageWriter<DialogTrigger>,
 ) -> OpImplResult {
     if let NodeOp::PerformCurioAction {
         action_id,
@@ -495,7 +495,7 @@ fn opsys_node_activate(
     q_curio_names: Query<&Name, With<Curio>>,
     q_tutorials: Query<&TutorialState>,
     q_in_tutorial: Query<Option<&InTutorial>, With<Player>>,
-    mut evw_dialog_triggers: EventWriter<DialogTrigger>,
+    mut evw_dialog_triggers: MessageWriter<DialogTrigger>,
 ) -> OpImplResult {
     if let NodeOp::ActivateCurio { curio_id } = node_op {
         let mut metadata = Metadata::default();
@@ -564,7 +564,7 @@ fn opsys_node_access_point(
     mut players: Query<(&mut PlayedCards, &Deck, &InNode), With<Player>>,
     q_tutorials: Query<&TutorialState>,
     q_in_tutorial: Query<Option<&InTutorial>, With<Player>>,
-    mut evw_dialog_triggers: EventWriter<DialogTrigger>,
+    mut evw_dialog_triggers: MessageWriter<DialogTrigger>,
 ) -> OpImplResult {
     let in_tutorial = q_in_tutorial.get(player).ok().flatten();
     let (access_point_id, next_card_id) = match node_op {
@@ -659,7 +659,7 @@ fn opsys_node_ready(
     access_points: Query<(Entity, &OnTeam, &AccessPoint), With<NodePiece>>,
     mut nodes: Query<(&AccessPointLoadingRule, &mut EntityGrid, &Teams), With<Node>>,
     q_in_tutorial: Query<Has<InTutorial>, With<Player>>,
-    mut evw_dialog_triggers: EventWriter<DialogTrigger>,
+    mut evw_dialog_triggers: MessageWriter<DialogTrigger>,
 ) -> OpImplResult {
     if !matches!(node_op, NodeOp::ReadyToGo) {
         Err(OpError::MismatchedOpSystem)?;
@@ -967,9 +967,9 @@ fn opsys_node_undo(
     mut q_node: Query<(&mut EntityGrid, AsDerefMut<ActiveCurio>, &TeamStatus), With<Node>>,
     mut q_team: Query<AsDerefMut<NodeUndoStack>, With<Team>>,
     mut q_curio: Query<(AsDerefMut<MovesTaken>, AsDerefMut<IsTapped>), With<Curio>>,
-    mut q_curio_effects: Query<(AsDerefMut<MaximumSize>, AsDerefMut<MovementSpeed>), With<Curio>>,
+    mut q_curio_effects: Query<(&mut MaximumSize, &mut MovementSpeed), With<Curio>>,
     q_in_tutorial: Query<Has<InTutorial>, With<Player>>,
-    mut evw_dialog_triggers: EventWriter<DialogTrigger>,
+    mut evw_dialog_triggers: MessageWriter<DialogTrigger>,
 ) -> OpImplResult {
     if !matches!(node_op, NodeOp::Undo) {
         return Err(OpError::MismatchedOpSystem);

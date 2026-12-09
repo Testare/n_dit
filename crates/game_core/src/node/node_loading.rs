@@ -91,10 +91,9 @@ fn sys_enter_node_when_ready(
                 if let Some(player_standin) = player_standin {
                     commands
                         .entity(player_standin.0)
-                        .clone_with(player_id, |builder| {
+                        .clone_with_opt_out(player_id, |builder| {
                             // TODO Might want to crack down on this later, we only really want this to be relationship components. Maybe define a resource to define the list.
                             builder
-                                .allow_all()
                                 .deny::<PlayerStandinForNode>()
                                 .deny::<ChildOf>();
                         });

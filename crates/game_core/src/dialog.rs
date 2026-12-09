@@ -8,7 +8,9 @@ use crate::op::CoreOps;
 use crate::prelude::*;
 use crate::shop::ShopOp;
 
-#[derive(Debug, Event)]
+const LAST_LINE_METADATA_FLAG: &'static str = "lastline";
+
+#[derive(Debug, Message)]
 pub struct DialogTrigger(pub Entity, pub String);
 
 #[derive(Debug)]
@@ -17,7 +19,11 @@ pub struct DialogPlugin;
 impl Plugin for DialogPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(YarnSpinnerPlugin::new())
-            .add_event::<DialogTrigger>()
+            .add_message::<DialogTrigger>()
+            .add_observer(observe_yarnspinner_present_line)
+            .add_observer(observe_yarnspinner_present_options)
+            .add_observer(observe_yarnspinner_present_options)
+            .add_observer(observe_yarnspinner_execute_command)
             .add_systems(
                 PreUpdate,
                 sys_setup_dialogue_runners.run_if(common_conditions::resource_added::<YarnProject>),
@@ -25,7 +31,6 @@ impl Plugin for DialogPlugin {
             .add_systems(
                 Update,
                 (
-                    (sys_dialog_view, sys_yarn_commands).chain(),
                     sys_dialog_response_to_node_op,
                 )
                     .after(YarnSpinnerSystemSet),
@@ -59,45 +64,69 @@ pub struct Dialog {
     options: Vec<DialogueOption>,
 }
 
-pub fn sys_dialog_view(
-    mut evr_dialogue_line: EventReader<PresentLine>,
-    mut evr_dialogue_options: EventReader<PresentOptions>,
-    mut evr_dialogue_complete: EventReader<DialogueCompleted>,
-    mut q_dialogue_runner: Query<(Option<&mut Dialog>, &mut DialogueRunner)>,
+pub fn observe_yarnspinner_present_line(
+    event: On<PresentLine>,
+    mut q_dialogue_runner: Query<(&mut Dialog, &mut DialogueRunner)>,
 ) {
-    let last_line = "lastline".to_string();
-    for PresentLine {
-        line,
-        entity: source,
-    } in evr_dialogue_line.read()
-    {
-        if let Ok((Some(mut dialog), mut dialogue_runner)) = q_dialogue_runner.get_mut(source) {
-            dialog.options.clear();
-            if line.metadata.contains(&last_line) {
-                dialog.next_line = Some(line.clone());
-                dialogue_runner.continue_in_next_update();
-            } else {
-                dialog.line = Some(line.clone());
-            }
+    if let Ok((mut dialog, mut dialogue_runner)) = q_dialogue_runner.get_mut(event.entity) {
+        dialog.options.clear();
+        if event.line.metadata.iter().any(|metadata_line|LAST_LINE_METADATA_FLAG == metadata_line) {
+            dialog.next_line = Some(event.line.clone());
+            dialogue_runner.continue_in_next_update();
+        } else {
+            dialog.line = Some(event.line.clone());
         }
     }
-    for PresentOptions {
-        options,
-        entity: source,
-    } in evr_dialogue_options.read()
-    {
-        if let Ok((Some(mut dialog), _dialogue_runner)) = q_dialogue_runner.get_mut(source) {
-            dialog.line = dialog.next_line.take();
-            dialog.options.clone_from(&options);
-        }
-    }
-    for DialogueCompleted { entity: source } in evr_dialogue_complete.read() {
-        if let Ok((Some(mut dialog), _dialogue_runner)) = q_dialogue_runner.get_mut(source) {
-            dialog.line = None;
-            dialog.options.clear();
-        }
+
+}
+
+pub fn observe_yarnspinner_present_options(
+    event: On<PresentOptions>,
+    mut q_dialogue_runner: Query<&mut Dialog, With<DialogueRunner>>,
+) {
+    if let Ok(mut dialog) = q_dialogue_runner.get_mut(event.entity) {
+        dialog.line = dialog.next_line.take();
+        dialog.options.clone_from(&event.options);
     }
 }
+
+pub fn observe_yarnspinner_dialogue_completed(
+    event: On<DialogueCompleted>,
+    mut q_dialogue_runner: Query<&mut Dialog, With<DialogueRunner>>,
+) {
+    if let Ok(mut dialog) = q_dialogue_runner.get_mut(event.entity) {
+        dialog.line = None;
+        dialog.options.clear();
+    }
+}
+
+/// TODO make yarn commands more flexible
+fn observe_yarnspinner_execute_command(
+    event: On<ExecuteCommand>,
+    mut res_core_ops: ResMut<CoreOps>,
+) {
+    match event.command.name.as_str() {
+        "open_shop" => {
+            if let Some(shop_sid_str) = event.command.parameters.first() {
+                match shop_sid_str.to_string().parse() {
+                    Ok(shop_sid) => {
+                        res_core_ops.request(event.entity, ShopOp::Enter(shop_sid));
+                    },
+                    Err(err) => {
+                        log::error!(
+                            "Error with dialog: unable to parse shop id [{shop_sid_str:?}]: {err:?}"
+                        );
+                    },
+                }
+            } else {
+                log::error!("open_shop requires a parameter")
+            }
+        },
+        _ => {},
+    }
+}
+
+
 
 fn sys_setup_dialogue_runners(
     mut commands: Commands,
@@ -113,11 +142,11 @@ fn sys_setup_dialogue_runners(
 /// Node ops can create [DialogTrigger] events, which are used to move a dialog forward on a hidden
 /// option.
 fn sys_dialog_response_to_node_op(
-    mut evr_triggers: EventReader<DialogTrigger>,
+    mut evr_triggers: MessageReader<DialogTrigger>,
     mut q_dialog: Query<(&Dialog, &mut DialogueRunner)>,
 ) {
     for DialogTrigger(source, dialog_trigger_name) in evr_triggers.read() {
-        let Ok((dialog, mut runner)) = q_dialog.get_mut(source) else {
+        let Ok((dialog, mut runner)) = q_dialog.get_mut(*source) else {
             continue;
         };
         let mut move_option: Option<OptionId> = None;
@@ -144,34 +173,3 @@ fn sys_dialog_response_to_node_op(
     }
 }
 
-/// TODO make yarn commands more flexible
-fn sys_yarn_commands(
-    mut res_core_ops: ResMut<CoreOps>,
-    mut evr_yarn_commands: EventReader<ExecuteCommand>,
-) {
-    for ExecuteCommand {
-        command,
-        entity: source,
-    } in evr_yarn_commands.read()
-    {
-        match command.name.as_str() {
-            "open_shop" => {
-                if let Some(shop_sid_str) = command.parameters.first() {
-                    match shop_sid_str.to_string().parse() {
-                        Ok(shop_sid) => {
-                            res_core_ops.request(source, ShopOp::Enter(shop_sid));
-                        },
-                        Err(err) => {
-                            log::error!(
-                                "Error with dialog: unable to parse shop id [{shop_sid_str:?}]: {err:?}"
-                            );
-                        },
-                    }
-                } else {
-                    log::error!("open_shop requires a parameter")
-                }
-            },
-            _ => {},
-        }
-    }
-}
