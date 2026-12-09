@@ -315,7 +315,7 @@ where
     }
 
     pub fn get_for_mut(
-        & mut self,
+        &mut self,
         index: Entity,
     ) -> Result<<Q as QueryData>::Item<'_, 's>, QueryEntityError> {
         let id = self.id_for(index).unwrap_or(Entity::PLACEHOLDER);

@@ -30,10 +30,7 @@ impl Plugin for DialogPlugin {
             )
             .add_systems(
                 Update,
-                (
-                    sys_dialog_response_to_node_op,
-                )
-                    .after(YarnSpinnerSystemSet),
+                (sys_dialog_response_to_node_op,).after(YarnSpinnerSystemSet),
             );
     }
 }
@@ -70,14 +67,18 @@ pub fn observe_yarnspinner_present_line(
 ) {
     if let Ok((mut dialog, mut dialogue_runner)) = q_dialogue_runner.get_mut(event.entity) {
         dialog.options.clear();
-        if event.line.metadata.iter().any(|metadata_line|LAST_LINE_METADATA_FLAG == metadata_line) {
+        if event
+            .line
+            .metadata
+            .iter()
+            .any(|metadata_line| LAST_LINE_METADATA_FLAG == metadata_line)
+        {
             dialog.next_line = Some(event.line.clone());
             dialogue_runner.continue_in_next_update();
         } else {
             dialog.line = Some(event.line.clone());
         }
     }
-
 }
 
 pub fn observe_yarnspinner_present_options(
@@ -126,8 +127,6 @@ fn observe_yarnspinner_execute_command(
     }
 }
 
-
-
 fn sys_setup_dialogue_runners(
     mut commands: Commands,
     res_yarn: Res<YarnProject>,
@@ -172,4 +171,3 @@ fn sys_dialog_response_to_node_op(
         }
     }
 }
-

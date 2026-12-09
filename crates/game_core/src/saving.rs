@@ -332,18 +332,22 @@ pub fn opsys_load_op(In((_source, op)): In<(Entity, SaveOp)>, world: &mut World)
     let data: Metadata = serde_json::from_reader(file).critical()?;
     let scene_ron = data.get_required(key::SCENE).critical()?;
 
-    let scene = world.run_system_cached_with(
-        |In(scene_ron): In<String>, type_registry: Res<AppTypeRegistry>, mut asset_server: ResMut<AssetServer>| {
-
-            let mut scene_de = ron::Deserializer::from_str(&scene_ron).critical()?;
-            (WorldDeserializer {
-                type_registry: &type_registry.read(),
-                load_from_path: &mut *asset_server,
-            })
-            .deserialize(&mut scene_de)
-            .map_err(|e|format!("opsys_load_op Error deserializing: {e:?}").critical())
-        }, scene_ron
-    ).critical()??;
+    let scene = world
+        .run_system_cached_with(
+            |In(scene_ron): In<String>,
+             type_registry: Res<AppTypeRegistry>,
+             mut asset_server: ResMut<AssetServer>| {
+                let mut scene_de = ron::Deserializer::from_str(&scene_ron).critical()?;
+                (WorldDeserializer {
+                    type_registry: &type_registry.read(),
+                    load_from_path: &mut *asset_server,
+                })
+                .deserialize(&mut scene_de)
+                .map_err(|e| format!("opsys_load_op Error deserializing: {e:?}").critical())
+            },
+            scene_ron,
+        )
+        .critical()??;
 
     let mut entity_map = EntityHashMap::<Entity>::default();
 

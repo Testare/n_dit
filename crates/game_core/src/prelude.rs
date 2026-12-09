@@ -6,12 +6,12 @@ pub use bevy::prelude::{
     Added, App, AppTypeRegistry, ApplyDeferred as apply_deferred, Asset, AssetApp, AssetEvent,
     AssetServer, Assets, AudioSource, Bundle, Changed, ChildOf, Children, Commands, Component,
     Deref, DerefMut, DetectChanges, DetectChangesMut, DynamicWorldRoot, Entity, EntityMapper,
-    Event, MessageReader, MessageWriter, First, FromReflect, FromWorld, Handle, IVec2, In,
-    IntoScheduleConfigs, Last, Local, Mut, Name, NameOrEntity, Or, ParamSet, PlaybackSettings,
-    Plugin, PostStartup, PostUpdate, PreStartup, PreUpdate, Query, Ref, Reflect, ReflectComponent,
-    ReflectDeserialize, ReflectResource, ReflectSerialize, RemovedComponents, Res, ResMut,
-    Resource, WorldAssetRoot, SpawnRelated, Startup, SystemParamFunction, SystemSet, TypePath, UVec2,
-    UVec3, UVec4, Update, Vec2, With, Without, World, children, default, Message,  On
+    Event, First, FromReflect, FromWorld, Handle, IVec2, In, IntoScheduleConfigs, Last, Local,
+    Message, MessageReader, MessageWriter, Mut, Name, NameOrEntity, On, Or, ParamSet,
+    PlaybackSettings, Plugin, PostStartup, PostUpdate, PreStartup, PreUpdate, Query, Ref, Reflect,
+    ReflectComponent, ReflectDeserialize, ReflectResource, ReflectSerialize, RemovedComponents,
+    Res, ResMut, Resource, SpawnRelated, Startup, SystemParamFunction, SystemSet, TypePath, UVec2,
+    UVec3, UVec4, Update, Vec2, With, Without, World, WorldAssetRoot, children, default,
 };
 pub use bevy_query_ext::prelude::*;
 

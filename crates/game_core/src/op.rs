@@ -3,7 +3,7 @@ pub mod tutorial;
 
 use std::marker::PhantomData;
 
-use bevy::ecs::system::{SystemParamFunction, StaticSystemParam, SystemId};
+use bevy::ecs::system::{StaticSystemParam, SystemId, SystemParamFunction};
 use bevy::reflect::TypePath;
 pub use executor::{OpExecutor, OpExecutorPlugin, OpExecutorResource};
 use thiserror::Error;
@@ -117,10 +117,8 @@ where
         let reflect_op = op.into_reflect();
         // TOODO Doing some sketchy cloning here -0 Should I change it to just passing a reference?
         // Or force Op toimplment Clone?
-        let op: O =
-            FromReflect::from_reflect(&*reflect_op).expect("Unwrap should be good?");
-        let op2: O =
-            FromReflect::take_from_reflect(reflect_op).expect("Unwrap should be good?");
+        let op: O = FromReflect::from_reflect(&*reflect_op).expect("Unwrap should be good?");
+        let op2: O = FromReflect::take_from_reflect(reflect_op).expect("Unwrap should be good?");
         // It would be nice if we could pass a reference of Op to the system instead, but that isn't working
         let result = op_sys.run((source, op2), param.into_inner());
         let res = OpResult {
@@ -133,7 +131,7 @@ where
 }
 
 #[deprecated] // TODO I think these can be replaced now that exclusive systems are the same as
-              // regular systems
+// regular systems
 fn wrap_exclusive_op_system<S, M, O>(
     world: &mut World,
     op_sys: S,
@@ -147,8 +145,7 @@ where
     move |In(OpRequest { op, source }), world| {
         // let OpRequest { op, source, .. } = op_request;
         let reflect_op = op.into_reflect();
-        let op: O =
-            FromReflect::from_reflect(&*reflect_op).expect("Unwrap should be good?");
+        let op: O = FromReflect::from_reflect(&*reflect_op).expect("Unwrap should be good?");
         // It would be nice if we could pass a reference of Op to the system instead, but that isn't working
         let result = world
             .run_system_with(inner_system_id, (source, op))

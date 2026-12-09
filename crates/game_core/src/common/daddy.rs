@@ -26,12 +26,14 @@ pub struct Daddies;
 
 impl Daddies {
     fn on_add(mut world: DeferredWorld, context: HookContext) {
-        world.commands().entity(context.entity)
+        world
+            .commands()
+            .entity(context.entity)
             .insert(Name::new("Daddies"));
     }
 }
 
-impl <T: TypePath> FromWorld for Daddy<T> {
+impl<T: TypePath> FromWorld for Daddy<T> {
     fn from_world(world: &mut World) -> Self {
         world.init_resource::<Daddies>();
         Daddy {
@@ -43,17 +45,19 @@ impl <T: TypePath> FromWorld for Daddy<T> {
 
 impl<T: TypePath> Daddy<T> {
     fn on_add(mut world: DeferredWorld, context: HookContext) {
-        let Some(daddies_id) = world.resource_entity::<Daddies>()
-        else {
+        let Some(daddies_id) = world.resource_entity::<Daddies>() else {
             error!("Daddies should've been initialized by FromWorld, but it is not found");
             return;
         };
-        world.commands().entity(context.entity)
-            .insert((
-                    Name::new(format!("Daddy [{}]", T::type_path())),
-                    ChildOf(daddies_id))
-            );
+        world.commands().entity(context.entity).insert((
+            Name::new(format!("Daddy [{}]", T::type_path())),
+            ChildOf(daddies_id),
+        ));
 
-        world.entity_mut(context.entity).get_components_mut::<&mut Daddy<T>>().unwrap().entity = context.entity;
+        world
+            .entity_mut(context.entity)
+            .get_components_mut::<&mut Daddy<T>>()
+            .unwrap()
+            .entity = context.entity;
     }
 }
