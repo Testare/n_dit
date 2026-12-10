@@ -66,6 +66,7 @@ impl Plugin for NDitCorePlugin {
                 .chain(),
         )
         .add_plugins((
+            bevy::world_serialization::WorldSerializationPlugin, // TODO figure out required plugins
             bam::BamPlugin,
             player::PlayerPlugin,
             saving::SavePlugin::default(),

@@ -13,7 +13,7 @@
         ]),
         "game_core::node::CurrentTurn": (10000000001),
         "game_core::node::rule::AccessPointLoadingRule": Staggered,
-        "game_core::node::TeamStatus": (EntityHashMap({
+        "game_core::node::TeamStatus": (EntityEquivalentHashMap({
           10000000001: Undecided,
           10000000002: Undecided,
         })),

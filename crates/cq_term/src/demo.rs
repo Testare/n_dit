@@ -261,6 +261,7 @@ fn demo_startup(
         ))
         .id();
 
+    // TODO Add these to base.bam.txt?
     commands.spawn(KeepLoaded(
         asset_server.load::<AssetLibrary>("nightfall/lvl1.cards.json").untyped(),
     ));
