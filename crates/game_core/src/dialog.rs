@@ -8,7 +8,7 @@ use crate::op::CoreOps;
 use crate::prelude::*;
 use crate::shop::ShopOp;
 
-const LAST_LINE_METADATA_FLAG: &'static str = "lastline";
+const LAST_LINE_METADATA_FLAG: &str = "lastline";
 
 #[derive(Debug, Message)]
 pub struct DialogTrigger(pub Entity, pub String);
@@ -22,7 +22,7 @@ impl Plugin for DialogPlugin {
             .add_message::<DialogTrigger>()
             .add_observer(observe_yarnspinner_present_line)
             .add_observer(observe_yarnspinner_present_options)
-            .add_observer(observe_yarnspinner_present_options)
+            .add_observer(observe_yarnspinner_dialogue_completed)
             .add_observer(observe_yarnspinner_execute_command)
             .add_systems(
                 PreUpdate,
