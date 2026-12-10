@@ -16,7 +16,7 @@ pub use card_action::{
     Action, ActionEffect, ActionRange, ActionTarget, Actions, Prereqs, Prerequisite, RangeShape,
     key,
 };
-pub use card_as_asset::{CardDefinition, NO_OP_ACTION_ID};
+pub use card_as_asset::{CardDefinition, AssetLibrary, NO_OP_ACTION_ID};
 use serde::{Deserialize, Serialize};
 
 // TODO better key architecture
@@ -34,6 +34,7 @@ impl Plugin for CardPlugin {
     fn build(&self, app: &mut App) {
         app.init_asset::<CardDefinition>()
             .init_asset::<Action>()
+            .init_asset::<AssetLibrary>()
             .register_type::<Action>()
             .register_type::<Actions>()
             .register_type::<BaseName>()

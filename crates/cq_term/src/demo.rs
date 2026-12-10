@@ -1,6 +1,7 @@
 use std::fs::File;
 use std::io::Write;
 
+use bevy::asset::UntypedHandle;
 use bevy::ecs::relationship::RelatedSpawnerCommands;
 use bevy::ecs::system::SystemState;
 use bevy::render::sync_world::RenderEntity;
@@ -9,7 +10,7 @@ use charmi::{CharmiImage, CharmiImageSprite, TransformCh, charmi_toml};
 use crossterm::style::{ContentStyle, Stylize};
 use game_core::bam::BamHandle;
 use game_core::board::{Board, BoardPiece, BoardPosition, BoardScreen, BoardSize, SimplePieceInfo};
-use game_core::card::{CardDefHandle, CardDefinition, CardHandle, Deck, Nickname};
+use game_core::card::{AssetLibrary, CardDefHandle, CardDefinition, CardHandle, Deck, Nickname};
 use game_core::configuration::{NodeConfiguration, PlayerConfiguration};
 use game_core::dialog::Dialog;
 use game_core::item::{Item, ItemOp, Wallet};
@@ -65,7 +66,7 @@ pub struct DemoShader {
 
 #[derive(Component, Debug)]
 #[allow(dead_code, reason = "The point is to load the data not use it")]
-pub struct KeepLoaded(Handle<()>);
+pub struct KeepLoaded(UntypedHandle);
 
 impl Plugin for DemoPlugin {
     fn build(&self, app: &mut App) {
@@ -261,19 +262,19 @@ fn demo_startup(
         .id();
 
     commands.spawn(KeepLoaded(
-        asset_server.load::<()>("nightfall/lvl1.cards.json"),
+        asset_server.load::<AssetLibrary>("nightfall/lvl1.cards.json").untyped(),
     ));
     commands.spawn(KeepLoaded(
-        asset_server.load::<()>("nightfall/lvl2.cards.json"),
+        asset_server.load::<AssetLibrary>("nightfall/lvl2.cards.json").untyped(),
     ));
     commands.spawn(KeepLoaded(
-        asset_server.load::<()>("nightfall/lvl3.cards.json"),
+        asset_server.load::<AssetLibrary>("nightfall/lvl3.cards.json").untyped(),
     ));
     commands.spawn(KeepLoaded(
-        asset_server.load::<()>("nightfall/lvl4.cards.json"),
+        asset_server.load::<AssetLibrary>("nightfall/lvl4.cards.json").untyped(),
     ));
     commands.spawn(KeepLoaded(
-        asset_server.load::<()>("nightfall/enemies.cards.json"),
+        asset_server.load::<AssetLibrary>("nightfall/enemies.cards.json").untyped(),
     ));
 
     // Add demo cards
