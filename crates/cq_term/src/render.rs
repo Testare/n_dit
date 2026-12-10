@@ -1,9 +1,8 @@
 use std::time::Instant;
 
-use bevy::ecs::observer::Trigger;
 use bevy::math::IVec3;
 use bevy::render::gpu_readback::{Readback, ReadbackComplete};
-use bevy::render::storage::ShaderStorageBuffer;
+use bevy::render::storage::ShaderBuffer;
 use charmi::{
     CharmiImage, CharmiImageSprite, CharmiRenderPlugin, MainView, TransformCh, ViewCh, ViewLayers,
 };
@@ -109,17 +108,20 @@ impl Plugin for RenderTtyPlugin {
                     sys_handle_resize,
                 ),
             )
-            .add_systems(Startup, sys_startup_render.after(super::main_ui::sys_startup_create_main_ui));
+            .add_systems(
+                Startup,
+                sys_startup_render.after(super::main_ui::sys_startup_create_main_ui),
+            );
     }
 }
 
 pub fn sys_handle_resize(
-    mut event_reader: EventReader<CrosstermEvent>,
+    mut event_reader: MessageReader<CrosstermEvent>,
     mut q_main_view_render_cache: Query<
         (&mut RenderCache, &mut TransformCh, &mut ViewCh),
         With<MainView>,
     >,
-    mut ast_buffers: ResMut<Assets<ShaderStorageBuffer>>,
+    mut ast_buffers: ResMut<Assets<ShaderBuffer>>,
 ) {
     for event in event_reader.read() {
         let CrosstermEvent(crossterm::event::Event::Resize(width, height)) = event else {
@@ -140,7 +142,7 @@ pub fn sys_handle_resize(
 pub fn sys_startup_render(
     mut commands: Commands,
     res_window: Res<TerminalWindow>,
-    mut ast_buffers: ResMut<Assets<ShaderStorageBuffer>>,
+    mut ast_buffers: ResMut<Assets<ShaderBuffer>>,
 ) {
     let main_view = ViewCh::new(100, *res_window.size(), ast_buffers.as_mut());
     let view_layers = [res_window
@@ -162,8 +164,8 @@ pub fn sys_startup_render(
             RenderCache(None),
         ))
         .observe(
-            |trigger: Trigger<ReadbackComplete>, mut render_cache: Query<&mut RenderCache>| {
-                let Ok(mut last_image) = render_cache.get_mut(trigger.target()) else {
+            |event: On<ReadbackComplete>, mut render_cache: Query<&mut RenderCache>| {
+                let Ok(mut last_image) = render_cache.get_mut(event.entity) else {
                     log::error!("Rendering with no render cache");
                     return;
                 };
@@ -190,7 +192,7 @@ pub fn sys_startup_render(
                  * Be sure to take resizes into consideration as well.
                  *
                  */
-                let charmi: CharmiImage = CharmiImage::from(trigger.event());
+                let charmi: CharmiImage = CharmiImage::from(event.event());
 
                 // TODO BEFOREMERGE clear last image on resize
                 // TODO instead of logging debug, perhaps save to a file?

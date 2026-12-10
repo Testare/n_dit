@@ -2,7 +2,7 @@ pub mod node_op_undo;
 
 use std::borrow::Cow;
 
-use bevy::ecs::query::QueryData;
+use bevy::ecs::query::{Has, QueryData};
 use bevy::reflect::TypePath;
 use bevy::world_serialization::{DynamicWorld, DynamicWorldRoot};
 use bevy_yarnspinner::prelude::DialogueRunner;
@@ -30,7 +30,6 @@ use crate::player::{Ncp, Player};
 use crate::prelude::*;
 use crate::quest::QuestStatus;
 use crate::registry::Reg;
-use bevy::ecs::query::Has;
 
 #[derive(Clone, Debug, Reflect)]
 pub enum NodeOp {

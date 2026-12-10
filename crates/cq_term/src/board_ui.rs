@@ -4,10 +4,10 @@ use std::ops::Deref;
 
 use bevy::ecs::system::EntityCommands;
 use charmi::{CharmiActor, CharmiAnimation, CharmiImage};
+use game_core::NDitCoreSet;
 use game_core::board::{Board, BoardPiece, BoardPosition, BoardSize};
 use game_core::player::ForPlayer;
 use game_core::registry::{Reg, Registry, UpdatedRegistryKey};
-use game_core::NDitCoreSet;
 use itertools::Itertools;
 use serde::{Deserialize, Serialize};
 pub use sidebar::{ActionsPanel, ActionsPanelIgnoredAction, InfoPanel};
@@ -15,7 +15,7 @@ pub use sidebar::{ActionsPanel, ActionsPanelIgnoredAction, InfoPanel};
 use crate::animation::AnimationPlayer;
 use crate::layout::{CalculatedSizeTty, StyleTty};
 use crate::prelude::*;
-use crate::render::{TerminalRendering, RENDER_TTY_SCHEDULE};
+use crate::render::{RENDER_TTY_SCHEDULE, TerminalRendering};
 
 #[derive(Debug, Default)]
 pub struct BoardUiPlugin;
@@ -282,7 +282,7 @@ fn sys_render_sprites(
 
 fn sys_handle_sprite_registry_updates(
     mut commands: Commands,
-    mut evr_reg_sprites: EventReader<UpdatedRegistryKey<RegSprite>>,
+    mut evr_reg_sprites: MessageReader<UpdatedRegistryKey<RegSprite>>,
     asset_server: Res<AssetServer>,
     reg_sprites: Res<Reg<RegSprite>>,
     mut board_uis: Query<

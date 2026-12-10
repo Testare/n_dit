@@ -4,8 +4,8 @@ use charmi::CharmiImage;
 use crossterm::style::{ContentStyle, Stylize};
 use game_core::card::NO_OP_ACTION_ID;
 use game_core::node::{InNode, Node, NodeBattleIntelligence, NodeOp};
-use game_core::op::tutorial::TutorialIndicatorName;
 use game_core::op::CoreOps;
+use game_core::op::tutorial::TutorialIndicatorName;
 use game_core::player::{ForPlayer, Player};
 use getset::CopyGetters;
 use unicode_width::UnicodeWidthStr;
@@ -26,7 +26,7 @@ use crate::node_ui::grid_ui::{GridUi, GridUiAnimation};
 use crate::node_ui::menu_ui::{
     MenuUiActions, MenuUiCardSelection, MenuUiDescription, MenuUiLabel, MenuUiStats,
 };
-use crate::node_ui::node_popups::{HelpMenu, OptionsMenu, StatusScreen, HELP_MSG_CHARMI};
+use crate::node_ui::node_popups::{HELP_MSG_CHARMI, HelpMenu, OptionsMenu, StatusScreen};
 use crate::node_ui::{
     AvailableActionTargets, AvailableMoves, CursorIsHidden, HasNodeUi, NodeUi, NodeUiScreen,
     SelectedAction, SelectedNodePiece, TelegraphedAction,
@@ -141,7 +141,7 @@ impl FromWorld for ButtonContextActions {
             .id();
         let quit_game = world
             .spawn(ContextAction::new("Quit game".to_string(), |_, world| {
-                world.send_event(AppExit::Success);
+                world.write_message(AppExit::Success);
             }))
             .id();
         let quit_battle = world

@@ -1,7 +1,5 @@
-use bevy::ecs::{
-    system::{EntityCommand, EntityCommands},
-    world::EntityWorldMut,
-};
+use bevy::ecs::system::{EntityCommand, EntityCommands};
+use bevy::ecs::world::EntityWorldMut;
 
 use super::EntityGrid;
 use crate::prelude::*;

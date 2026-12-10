@@ -21,7 +21,7 @@ impl SimpleSubmenu for MenuUiStats {
     type RenderSystemParam = MenuUiStatsDataParam<'static, 'static>;
     type UiBundleExtras = ();
 
-    fn height(selected: &NodePieceQItem<'_>) -> Option<usize> {
+    fn height(selected: &NodePieceQItem<'_, '_>) -> Option<usize> {
         let stats_to_display = if selected.max_size.is_some() { 1 } else { 0 }
             + if selected.speed.is_some() { 1 } else { 0 };
         if stats_to_display > 0 {

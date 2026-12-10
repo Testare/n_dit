@@ -8,11 +8,11 @@ use taffy::geometry::Size;
 use taffy::style::Dimension;
 use taffy::style_helpers::TaffyZero;
 
-use crate::base_ui::context_menu::ContextAction;
 use crate::base_ui::HoverPoint;
+use crate::base_ui::context_menu::ContextAction;
 use crate::layout::{CalculatedSizeTty, StyleTty};
 use crate::prelude::*;
-use crate::render::{RenderTtySet, TerminalRendering, RENDER_TTY_SCHEDULE};
+use crate::render::{RENDER_TTY_SCHEDULE, RenderTtySet, TerminalRendering};
 
 #[derive(Debug, Reflect)]
 pub struct DialogUiPlugin;

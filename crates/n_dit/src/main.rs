@@ -2,17 +2,17 @@ use std::borrow::Cow;
 use std::path::PathBuf;
 use std::time::Duration;
 
-use bevy::diagnostic::FrameCount;
+use bevy::app::RunMode;
+use bevy::diagnostic::{FrameCount, FrameCountPlugin};
 use bevy::prelude::*;
-use bevy::remote::http::{Headers, RemoteHttpPlugin};
 use bevy::remote::RemotePlugin;
+use bevy::remote::http::{Headers, RemoteHttpPlugin};
 use bevy::scene::ScenePlugin;
-use bevy::{app::RunMode, diagnostic::FrameCountPlugin};
 use clap::Parser;
 use cq_term::demo::UseDemoShader;
 use flexi_logger::{FileSpec, LogSpecification, Logger};
-use game_core::prelude::logging::std_log_fmt;
 use game_core::prelude::Log;
+use game_core::prelude::logging::std_log_fmt;
 use game_core::saving::CurrentSaveFile;
 
 #[derive(Clone, Parser, Resource)]
@@ -50,18 +50,16 @@ struct CqCliPlugin {
 
 impl Plugin for CqCliPlugin {
     fn build(&self, app: &mut App) {
-
-
         app.insert_resource(self.clone());
         app.insert_resource(UseDemoShader(self.demo_shader.unwrap_or(0)));
         if self.debug {
             // For use with BiRP
             let cors_headers = Headers::new()
-              .insert("Access-Control-Allow-Origin", "https://doup.github.io")
-              .insert("Access-Control-Allow-Headers", "Content-Type");
+                .insert("Access-Control-Allow-Origin", "https://doup.github.io")
+                .insert("Access-Control-Allow-Headers", "Content-Type");
             app.add_plugins((
-                    RemotePlugin::default(), 
-                    RemoteHttpPlugin::default().with_headers(cors_headers)
+                RemotePlugin::default(),
+                RemoteHttpPlugin::default().with_headers(cors_headers),
             ));
         }
         if self.save_file.is_some() {
@@ -142,7 +140,7 @@ fn setup_logging(cq_cli: &CqCliPlugin, mut app: App) -> App {
 fn sys_kill_frame(
     res_frame_count: Res<FrameCount>,
     res_cq_cli: Res<CqCliPlugin>,
-    mut evw_exit: EventWriter<AppExit>,
+    mut evw_exit: MessageWriter<AppExit>,
 ) {
     if res_frame_count.0 >= res_cq_cli.kill_frame.unwrap() {
         evw_exit.write(AppExit::Success);

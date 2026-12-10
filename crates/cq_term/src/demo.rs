@@ -4,8 +4,8 @@ use std::io::Write;
 use bevy::ecs::relationship::RelatedSpawnerCommands;
 use bevy::ecs::system::SystemState;
 use bevy::render::sync_world::RenderEntity;
-use bevy::scene::DynamicSceneBuilder;
-use charmi::{charmi_toml, CharmiImage, CharmiImageSprite, TransformCh};
+use bevy::world_serialization::DynamicWorldBuilder;
+use charmi::{CharmiImage, CharmiImageSprite, TransformCh, charmi_toml};
 use crossterm::style::{ContentStyle, Stylize};
 use game_core::bam::BamHandle;
 use game_core::board::{Board, BoardPiece, BoardPosition, BoardScreen, BoardSize, SimplePieceInfo};
@@ -21,6 +21,7 @@ use game_core::quest::QuestStatus;
 use game_core::saving::SaveOp;
 use game_core::shop::{ShopId, ShopInventory, ShopListing, ShopOp};
 
+use crate::KeyMap;
 use crate::animation::AnimationPlayer;
 use crate::base_ui::context_menu::ContextActions;
 use crate::base_ui::{
@@ -39,7 +40,6 @@ use crate::main_ui::{
 use crate::nf::{NFNode, NFShop, NfPlugin, RequiredNodes, VictoryDialogue};
 use crate::prelude::KeyEvent;
 use crate::render::TerminalRendering;
-use crate::KeyMap;
 
 /// Plugin to set up temporary entities and systems while I get the game set up
 #[derive(Debug)]
@@ -98,10 +98,10 @@ pub fn sys_demo_shader(
 }
 
 fn log_op_results(
-    mut evr_node_op: EventReader<OpResult<NodeOp>>,
-    mut evr_item_op: EventReader<OpResult<ItemOp>>,
-    mut evr_shop_op: EventReader<OpResult<ShopOp>>,
-    mut evr_save_op: EventReader<OpResult<SaveOp>>,
+    mut evr_node_op: MessageReader<OpResult<NodeOp>>,
+    mut evr_item_op: MessageReader<OpResult<ItemOp>>,
+    mut evr_shop_op: MessageReader<OpResult<ShopOp>>,
+    mut evr_save_op: MessageReader<OpResult<SaveOp>>,
 ) {
     for op in evr_node_op.read() {
         log::debug!("NodeOp Result: {:?}", op)
@@ -117,8 +117,8 @@ fn log_op_results(
     }
 }
 
-fn dump_key(world: &mut World, mut state: Local<SystemState<EventReader<KeyEvent>>>) {
-    let mut evr_keys = state.get(world);
+fn dump_key(world: &mut World, mut state: Local<SystemState<MessageReader<KeyEvent>>>) {
+    let mut evr_keys = state.get(world).expect("Not sure why this would fail");
     let save_button_pressed = evr_keys.read().any(|event| {
         matches!(
             event,
@@ -137,7 +137,7 @@ fn dump_key(world: &mut World, mut state: Local<SystemState<EventReader<KeyEvent
         .query_filtered::<Entity, Or<(With<Player>, With<Node>)>>()
         .iter(world)
         .collect();
-    let scene = DynamicSceneBuilder::from_world(world)
+    let scene = DynamicWorldBuilder::from_world(world, &world.resource::<AppTypeRegistry>().read())
         .deny_all_resources()
         .allow_all_components()
         .allow_component::<Node>()
@@ -160,7 +160,7 @@ fn dump_key(world: &mut World, mut state: Local<SystemState<EventReader<KeyEvent
 fn debug_key(
     mut commands: Commands,
     mut res_core_ops: ResMut<CoreOps>,
-    mut ev_keys: EventReader<KeyEvent>,
+    mut ev_keys: MessageReader<KeyEvent>,
     mut q_quest_status: Query<&mut QuestStatus>,
     q_sprites: Query<(
         Entity,

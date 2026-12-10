@@ -1,6 +1,7 @@
 use std::marker::PhantomData;
 
-use bevy::ecs::{component::Mutable, schedule::ScheduleLabel};
+use bevy::ecs::component::Mutable;
+use bevy::ecs::schedule::ScheduleLabel;
 
 use super::{Op, OpRegistry, OpRequest};
 use crate::prelude::*;
@@ -12,12 +13,12 @@ pub struct UnspecifiedSystemSet;
 ///
 /// Used to simplify function definitions
 pub trait OpExecutorResource:
-    Resource + std::ops::Deref<Target = OpExecutor> + std::ops::DerefMut
+    Resource<Mutability = Mutable> + std::ops::Deref<Target = OpExecutor> + std::ops::DerefMut
 {
 }
 
-impl<R: Resource + std::ops::Deref<Target = OpExecutor> + std::ops::DerefMut> OpExecutorResource
-    for R
+impl<R: Resource<Mutability = Mutable> + std::ops::Deref<Target = OpExecutor> + std::ops::DerefMut>
+    OpExecutorResource for R
 {
 }
 

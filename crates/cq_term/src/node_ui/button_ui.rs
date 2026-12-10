@@ -31,7 +31,7 @@ pub struct QuitButton;
 
 pub fn sys_ready_button_disable(
     mut commands: Commands,
-    mut ev_node_op_result: EventReader<OpResult<NodeOp>>,
+    mut ev_node_op_result: MessageReader<OpResult<NodeOp>>,
     mut ready_buttons: IndexedQuery<
         ForPlayer,
         (
@@ -81,17 +81,19 @@ pub fn sys_ready_button_disable(
                 NodeOp::LoadAccessPoint { .. } => vec![(*player, Some(false), true)],
                 NodeOp::ReadyToGo => vec![(*player, Some(true), true)],
                 NodeOp::UnloadAccessPoint { .. } => {
-                    vec![get_assert!(*player, players, |(_, player_team, in_node)| {
-                        let (grid, _) = get_assert!(in_node, nodes)?;
-                        let still_can_go =
-                            access_points.iter().any(|(id, ap_team, access_point)| {
-                                grid.contains_key(id)
-                                    && ap_team == player_team
-                                    && access_point.card().is_some()
-                            });
-                        Some((*player, Some(false), still_can_go))
-                    })
-                    .unwrap_or((*player, None, false))]
+                    vec![
+                        get_assert!(*player, players, |(_, player_team, in_node)| {
+                            let (grid, _) = get_assert!(in_node, nodes)?;
+                            let still_can_go =
+                                access_points.iter().any(|(id, ap_team, access_point)| {
+                                    grid.contains_key(id)
+                                        && ap_team == player_team
+                                        && access_point.card().is_some()
+                                });
+                            Some((*player, Some(false), still_can_go))
+                        })
+                        .unwrap_or((*player, None, false)),
+                    ]
                 },
                 _ => continue,
             };
@@ -127,7 +129,7 @@ pub fn sys_ready_button_disable(
 
 pub fn sys_undo_button_state(
     mut commands: Commands,
-    mut evr_node_op: EventReader<OpResult<NodeOp>>,
+    mut evr_node_op: MessageReader<OpResult<NodeOp>>,
     q_player: Query<AsDerefMut<OnTeam>, With<Player>>,
     q_team: Query<(&TeamPhase, &NodeUndoStack), With<Team>>,
     mut q_undo_button: Query<

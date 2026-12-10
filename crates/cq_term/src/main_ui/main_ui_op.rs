@@ -27,7 +27,7 @@ fn opsys_switch_screen(
         let mut ui_id_commands = commands.entity(main_ui_id);
         if Some(next_screen) != *last_screen.deref() {
             if let Some(last_screen) = *last_screen {
-                ui_id_commands.remove_children(&[last_screen]);
+                ui_id_commands.detach_children(&[last_screen]);
             }
             *last_screen = Some(next_screen);
             ui_id_commands.add_child(next_screen);

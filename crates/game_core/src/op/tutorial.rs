@@ -1,14 +1,10 @@
-use bevy::ecs::{
-    entity::{EntityHashMap, EntityHashSet},
-    system::SystemId,
-};
+use bevy::ecs::entity::{EntityHashMap, EntityHashSet};
+use bevy::ecs::system::SystemId;
 use bevy_yarnspinner::prelude::DialogueRunner;
 
-use crate::{
-    op::{Op, OpError, OpErrorUtils},
-    player::Player,
-    prelude::*,
-};
+use crate::op::{Op, OpError, OpErrorUtils};
+use crate::player::Player;
+use crate::prelude::*;
 
 // TODO potentially move this module out of op, despite its strong reliance on op, op doesn't really rely on it.
 #[derive(Debug)]

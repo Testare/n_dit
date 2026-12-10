@@ -4,8 +4,8 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-# bevy.workspace = true
-bevy = "0.20.1"
+bevy.workspace = true
+# bevy = "0.20.1"
 toml.workspace = true
 charmi_core.path = "../charmi_core"
 charmi_macro.path = "../charmi_macro"
@@ -13,7 +13,7 @@ crossterm = "0.28.1"
 log = "0.4.27"
 serde = { version = "1.0.219", features = ["derive"] }
 unicode-width = "0.2.0"
-# workspace-hack.workspace = true
+workspace-hack.workspace = true
 
 [dev-dependencies]
 test-log = "0.2.17"

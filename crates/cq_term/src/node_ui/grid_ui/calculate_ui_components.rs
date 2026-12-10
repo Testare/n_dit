@@ -252,6 +252,7 @@ pub fn sys_get_range_of_action(
     let mut action_target_updates: HashMap<Entity, HashMap<UVec2, bool>> = players
         .p0()
         .iter_many(&players_to_update)
+        .matched()
         .filter_map(|player_q| {
             // Note: Will probably have to change this logic so that when the player is
             // actually trying to perform the action, it only shows up

@@ -2,12 +2,12 @@ use std::borrow::Cow;
 use std::ops::Deref;
 
 use charmi::CharmiImage;
+use game_core::NDitCoreSet;
 use game_core::card::{Action, ActionTarget, Actions};
 use game_core::common::daddy::Daddy;
 use game_core::node::{IsTapped, NodeOp, NodePiece, OnTeam, Team, TeamPhase};
 use game_core::op::CoreOps;
 use game_core::player::{ForPlayer, Player};
-use game_core::NDitCoreSet;
 
 use crate::base_ui::context_menu::{ContextAction, ContextActions};
 use crate::base_ui::{HoverPoint, Tooltip};
@@ -21,7 +21,7 @@ use crate::node_ui::node_context_actions::NodeContextActions;
 use crate::node_ui::node_ui_op::FocusTarget;
 use crate::node_ui::{NodeUi, NodeUiOp, NodeUiQItem, SelectedAction, SelectedNodePiece};
 use crate::prelude::*;
-use crate::render::{RenderTtySet, TerminalRendering, RENDER_TTY_SCHEDULE};
+use crate::render::{RENDER_TTY_SCHEDULE, RenderTtySet, TerminalRendering};
 use crate::{KeyMap, Submap};
 
 #[derive(Component, Default, Debug)]
@@ -56,7 +56,7 @@ pub struct MenuUiActionsCA(Vec<Entity>);
 
 impl MenuUiActions {
     pub fn kb_action_menu(
-        mut ev_keys: EventReader<KeyEvent>,
+        mut ev_keys: MessageReader<KeyEvent>,
         ast_actions: Res<Assets<Action>>,
         mut res_core_ops: ResMut<CoreOps>,
         mut res_ui_ops: ResMut<UiOps>,
@@ -139,7 +139,7 @@ impl MenuUiActions {
 
     pub fn mouse_action_menu(
         mut res_ui_ops: ResMut<UiOps>,
-        mut ev_mouse: EventReader<MouseEventTty>,
+        mut ev_mouse: MessageReader<MouseEventTty>,
         ui_actions: Query<&ForPlayer, With<MenuUiActions>>,
     ) {
         for layout_event in ev_mouse.read() {

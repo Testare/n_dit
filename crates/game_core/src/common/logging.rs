@@ -1,8 +1,9 @@
 use std::io::{Error, Write};
 
-use crate::prelude::*;
 use flexi_logger::{DeferredNow, LogSpecification, LoggerHandle};
 use log::Record;
+
+use crate::prelude::*;
 
 #[derive(Deref, DerefMut, Resource)]
 pub struct Log(pub LoggerHandle);

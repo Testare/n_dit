@@ -62,7 +62,7 @@ pub fn sys_add_short_name_to_cards(
 
 pub fn sys_update_short_name(
     mut commands: Commands,
-    mut evr_reg_update: EventReader<UpdatedRegistryKey<ShortName>>,
+    mut evr_reg_update: MessageReader<UpdatedRegistryKey<ShortName>>,
     reg_short_names: Res<Reg<ShortName>>,
     q_card: Query<(Entity, AsDeref<BaseName>), With<Card>>,
 ) {

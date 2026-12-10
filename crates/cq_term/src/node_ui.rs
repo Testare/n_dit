@@ -12,6 +12,7 @@ mod titlebar_ui;
 
 use bevy::ecs::query::{QueryData, QueryFilter};
 use bevy::reflect::Reflect;
+use game_core::NDitCoreSet;
 use game_core::board::BoardScreen;
 use game_core::card::{Action, Actions};
 use game_core::node::{
@@ -20,7 +21,6 @@ use game_core::node::{
 use game_core::op::{OpPlugin, OpResult};
 use game_core::player::{ForPlayer, Player};
 use game_core::registry::Reg;
-use game_core::NDitCoreSet;
 
 use self::grid_ui::GridUi;
 use self::menu_ui::{
@@ -88,7 +88,7 @@ pub struct HasNodeUi;
 /// Component that tells the UI which node piece the node cursor is over
 ///
 /// Stored on Player entity
-#[derive(Component, Resource, Debug, Deref, DerefMut, PartialEq)]
+#[derive(Component, Debug, Deref, DerefMut, PartialEq)]
 pub struct SelectedNodePiece(pub Option<Entity>);
 
 #[derive(Component, Debug, Deref, DerefMut, PartialEq)]
@@ -111,17 +111,17 @@ pub struct NodeCursor(pub UVec2);
 pub struct CursorIsHidden(pub bool);
 
 impl SelectedNodePiece {
-    pub fn of<'a, Q: QueryData, R: QueryFilter>(
+    pub fn of<'a, 's, Q: QueryData, R: QueryFilter>(
         &self,
-        query: &'a Query<Q, R>,
-    ) -> Option<<<Q as QueryData>::ReadOnly as QueryData>::Item<'a>> {
+        query: &'a Query<'_, 's, Q, R>,
+    ) -> Option<<<Q as QueryData>::ReadOnly as QueryData>::Item<'a, 's>> {
         query.get(self.0?).ok()
     }
 
-    pub fn of_mut<'a, Q: QueryData, R: QueryFilter>(
+    pub fn of_mut<'a, 's, Q: QueryData, R: QueryFilter>(
         &self,
-        query: &'a mut Query<Q, R>,
-    ) -> Option<<Q as QueryData>::Item<'a>> {
+        query: &'a mut Query<'_, 's, Q, R>,
+    ) -> Option<<Q as QueryData>::Item<'a, 's>> {
         query.get_mut(self.0?).ok()
     }
 }
@@ -187,7 +187,7 @@ pub fn sys_switch_screens_on_enter(
 fn sys_react_to_node_op(
     ast_action: Res<Assets<Action>>,
     mut commands: Commands,
-    mut evr_op_result: EventReader<OpResult<NodeOp>>,
+    mut evr_op_result: MessageReader<OpResult<NodeOp>>,
     mut res_ui_ops: ResMut<UiOps>,
     q_node: Query<
         (

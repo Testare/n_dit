@@ -324,7 +324,7 @@ impl FromWorld for SystemIdDisplayContextMenu {
 
 // Perform ContextMenu related actions on mouse click
 pub fn sys_context_actions(
-    mut evr_mouse: EventReader<MouseEventTty>,
+    mut evr_mouse: MessageReader<MouseEventTty>,
     mut commands: Commands,
     context_actions: Query<(
         &ContextActions,
@@ -426,7 +426,9 @@ fn sys_display_context_menu(
             .expect("should have been checked before this step");
         let context_menu_pane = context_menu_pane.get_mut(parent_id.parent());
         if context_menu_pane.is_err() {
-            log::error!("Entity [{parent_id:?} is parent of ContextMenu, but does not have required components.");
+            log::error!(
+                "Entity [{parent_id:?} is parent of ContextMenu, but does not have required components."
+            );
             continue;
         }
         let (mut pane_style, pane_size) =
@@ -567,7 +569,7 @@ fn sys_context_menu_fade(
 
 pub fn sys_context_menu_item_click(
     mut commands: Commands,
-    mut evr_mouse: EventReader<MouseEventTty>,
+    mut evr_mouse: MessageReader<MouseEventTty>,
     context_menu: Query<&ContextMenu>,
     context_menu_item: Query<(AsDerefCopied<ContextMenuItem>, &ChildOf)>,
     context_action_q: Query<&ContextAction>, // TODO w/o disabled

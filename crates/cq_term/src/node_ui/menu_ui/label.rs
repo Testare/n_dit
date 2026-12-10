@@ -15,7 +15,7 @@ impl SimpleSubmenu for MenuUiLabel {
     type UiBundleExtras = ();
     type RenderSystemParam = Res<'static, Reg<NodeGlyph>>;
 
-    fn height(_: &NodePieceQItem<'_>) -> Option<usize> {
+    fn height(_: &NodePieceQItem<'_, '_>) -> Option<usize> {
         Some(2)
     }
 

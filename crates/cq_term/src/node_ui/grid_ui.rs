@@ -8,12 +8,12 @@ mod render_square;
 mod scroll;
 
 use bevy::ecs::query::{Has, QueryData};
+use game_core::NDitCoreSet;
 use game_core::card::{Actions, MovementSpeed};
 use game_core::node::{
     AccessPoint, Curio, InNode, IsTapped, MovesTaken, Node, NodePiece, OnTeam, Pickup,
 };
 use game_core::player::{ForPlayer, Player};
-use game_core::NDitCoreSet;
 pub use grid_animation::GridUiAnimation;
 
 use self::grid_inputs::GridContextActions;
@@ -25,7 +25,7 @@ use crate::base_ui::{HoverPoint, Scroll2d, Tooltip};
 use crate::input_event::MouseEventListener;
 use crate::layout::{StyleTty, UiFocusOnClick};
 use crate::prelude::*;
-use crate::render::{RenderTtySet, RENDER_TTY_SCHEDULE};
+use crate::render::{RENDER_TTY_SCHEDULE, RenderTtySet};
 
 #[derive(Component, Default)]
 pub struct GridUi;

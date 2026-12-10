@@ -82,7 +82,7 @@ pub enum Item {
 }
 
 impl Item {
-    pub fn name(&self, cards: &Assets<CardDefinition>) -> Cow<str> {
+    pub fn name(&self, cards: &Assets<CardDefinition>) -> Cow<'static, str> {
         match self {
             Self::Mon(_) => Cow::from("Mon"),
             Self::Card(handle) => cards
@@ -95,7 +95,7 @@ impl Item {
         }
     }
 
-    pub fn description(&self, cards: &Assets<CardDefinition>) -> Cow<str> {
+    pub fn description(&self, cards: &Assets<CardDefinition>) -> Cow<'static, str> {
         match self {
             Self::Mon(_) => Cow::from("Makes the world go round"), // TODO Better money description
             Self::Card(handle) => cards

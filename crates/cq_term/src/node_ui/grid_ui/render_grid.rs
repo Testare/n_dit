@@ -1,13 +1,13 @@
 use std::cmp;
 
-use charmi::style::CharmiStyle;
 use charmi::CharmiImage;
+use charmi::style::CharmiStyle;
 use game_core::node::{ActiveCurio, Node};
 use game_core::player::{ForPlayer, Player};
 use game_core::registry::Reg;
 use itertools::Itertools;
 
-use super::borders::{arrow_border, border_style_for, intersection_for_pivot, BorderType};
+use super::borders::{BorderType, arrow_border, border_style_for, intersection_for_pivot};
 use super::grid_animation::GridUiAnimation;
 use super::render_square::render_square;
 use super::{
@@ -129,7 +129,7 @@ fn render_grid(
             return None;
         }
         let curio_head = grid.head(active_curio_id)?;
-        if hover_point.manhattan_distance(&curio_head) != 1 {
+        if hover_point.manhattan_distance(curio_head) != 1 {
             return None;
         }
         if let Some(hover_entity) = grid.item_at(hover_point) {

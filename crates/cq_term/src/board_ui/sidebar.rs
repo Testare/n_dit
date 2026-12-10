@@ -5,10 +5,10 @@ use game_core::board::SimplePieceInfo;
 use game_core::player::{ForPlayer, Player};
 
 use super::{BoardPieceUi, SelectedBoardPieceUi};
+use crate::base_ui::ButtonUiBundle;
 use crate::base_ui::context_menu::{
     ContextAction, ContextActionDelegate, ContextActions, ContextActionsInteraction,
 };
-use crate::base_ui::ButtonUiBundle;
 use crate::layout::{CalculatedSizeTty, StyleTty};
 use crate::prelude::*;
 use crate::render::{RenderTtySet, TerminalRendering};

@@ -18,7 +18,7 @@ use crate::{KeyMap, Submap};
 pub fn kb_ready(
     mut res_prime_op: ResMut<CoreOps>,
     mut players: Query<(Entity, &KeyMap), (With<Player>, With<InNode>)>,
-    mut ev_keys: EventReader<KeyEvent>,
+    mut ev_keys: MessageReader<KeyEvent>,
 ) {
     for KeyEvent { code, modifiers } in ev_keys.read() {
         for (player, key_map) in players.iter_mut() {
@@ -38,7 +38,7 @@ pub fn kb_ready(
 
 pub fn kb_skirm_focus(
     mut res_ui_ops: ResMut<UiOps>,
-    mut ev_keys: EventReader<KeyEvent>,
+    mut ev_keys: MessageReader<KeyEvent>,
     players: Query<
         (
             Entity,

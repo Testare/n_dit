@@ -1,10 +1,9 @@
 use std::marker::PhantomData;
 
-use bevy::{
-    ecs::{lifecycle::HookContext, world::DeferredWorld},
-    log::error,
-    reflect::TypePath,
-};
+use bevy::ecs::lifecycle::HookContext;
+use bevy::ecs::world::DeferredWorld;
+use bevy::log::error;
+use bevy::reflect::TypePath;
 
 use crate::prelude::*;
 

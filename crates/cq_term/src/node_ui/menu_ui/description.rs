@@ -7,7 +7,7 @@ use game_core::prelude::*;
 use super::{NodePieceQ, NodeUi, SelectedAction, SelectedNodePiece};
 use crate::layout::{CalculatedSizeTty, StyleTty};
 use crate::node_ui::NodeUiQItem;
-use crate::render::{RenderTtySet, TerminalRendering, RENDER_TTY_SCHEDULE};
+use crate::render::{RENDER_TTY_SCHEDULE, RenderTtySet, TerminalRendering};
 
 #[derive(Component, Debug, Default)]
 pub struct MenuUiDescription;

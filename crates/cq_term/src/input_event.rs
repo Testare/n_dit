@@ -5,18 +5,18 @@ pub use crossterm::event::{KeyCode, KeyModifiers, MouseEventKind};
 use getset::{CopyGetters, Getters};
 use serde::{Deserialize, Serialize};
 
+use crate::TerminalWindow;
 use crate::layout::{CalculatedSizeTty, GlobalTranslationTty, LayoutUpdatedEvent};
 use crate::prelude::*;
 use crate::render::RenderOrder;
-use crate::TerminalWindow;
 
-#[derive(Clone, Debug, Deref, DerefMut, Event)]
+#[derive(Clone, Debug, Deref, DerefMut, Message)]
 pub struct CrosstermEvent(pub crossterm::event::Event);
 
-#[derive(Clone, Copy, Debug, Deref, DerefMut, Event)]
+#[derive(Clone, Copy, Debug, Deref, DerefMut, Message)]
 pub struct MouseEvent(pub crossterm::event::MouseEvent);
 
-#[derive(Clone, Copy, Debug, Deserialize, Event, PartialEq, Reflect, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Message, PartialEq, Reflect, Serialize)]
 #[reflect(opaque)]
 #[reflect(Deserialize, Serialize)]
 pub struct KeyEvent {
@@ -50,7 +50,7 @@ pub struct MouseEventListener;
 #[derive(Component, Debug)]
 pub struct MouseEventTtyDisabled;
 
-#[derive(Clone, Copy, CopyGetters, Debug, Event, Getters)]
+#[derive(Clone, Copy, CopyGetters, Debug, Message, Getters)]
 pub struct MouseEventTty {
     #[getset(get_copy = "pub")]
     entity: Entity,
@@ -108,8 +108,8 @@ pub enum MouseButton {
 pub struct MouseLastPositionTty(UVec2);
 
 pub fn sys_mouse_tty(
-    mut evr_crossterm_mouse: EventReader<MouseEvent>,
-    mut evr_layout_update: EventReader<LayoutUpdatedEvent>,
+    mut evr_crossterm_mouse: MessageReader<MouseEvent>,
+    mut evr_layout_update: MessageReader<LayoutUpdatedEvent>,
     res_terminal_window: Res<TerminalWindow>,
     children: Query<&Children>,
     parent_q: Query<&ChildOf>,
@@ -122,7 +122,7 @@ pub fn sys_mouse_tty(
         ),
         (With<MouseEventListener>, Without<MouseEventTtyDisabled>),
     >,
-    mut evw_mouse_tty: EventWriter<MouseEventTty>,
+    mut evw_mouse_tty: MessageWriter<MouseEventTty>,
     mut last_click: Local<Option<(std::time::Instant, MouseEvent)>>,
     mut last_position: ResMut<MouseLastPositionTty>,
     mut drag_data: Local<Option<MouseEventTtyKind>>,

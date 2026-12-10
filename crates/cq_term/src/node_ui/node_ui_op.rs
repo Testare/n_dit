@@ -8,7 +8,7 @@ use super::grid_ui::GridUi;
 use super::menu_ui::{MenuUiActions, MenuUiCardSelection};
 use super::{CursorIsHidden, NodeCursor, SelectedAction, SelectedNodePiece};
 use crate::layout::{
-    ui_focus_cycle_next, ui_focus_cycle_prev, StyleTty, UiFocus, UiFocusCycleOrder,
+    StyleTty, UiFocus, UiFocusCycleOrder, ui_focus_cycle_next, ui_focus_cycle_prev,
 };
 use crate::prelude::*;
 
@@ -80,13 +80,16 @@ pub fn opsys_nodeui_focus(
 pub fn opsys_nodeui_selected_action(
     In((player, op)): In<(Entity, NodeUiOp)>,
     mut players: Query<(AsDerefMut<SelectedAction>, Has<InTutorial>), With<Player>>,
-    mut evw_dialog_triggers: EventWriter<DialogTrigger>,
+    mut evw_dialog_triggers: MessageWriter<DialogTrigger>,
 ) -> OpImplResult {
     if let NodeUiOp::SetSelectedAction(next_selected_action) = op {
         let (mut selected_action, in_tutorial) = players.get_mut(player).critical()?;
         selected_action.set_if_neq(next_selected_action);
         if next_selected_action.is_some() && in_tutorial {
-            evw_dialog_triggers.write(DialogTrigger(player, "tutorial::node_ui::set_selected_action".to_owned()));
+            evw_dialog_triggers.write(DialogTrigger(
+                player,
+                "tutorial::node_ui::set_selected_action".to_owned(),
+            ));
         }
         Ok(default())
     } else {
@@ -96,7 +99,7 @@ pub fn opsys_nodeui_selected_action(
 
 pub fn opsys_nodeui_move_cursor(
     In((player, op)): In<(Entity, NodeUiOp)>,
-    mut evw_dialog_triggers: EventWriter<DialogTrigger>,
+    mut evw_dialog_triggers: MessageWriter<DialogTrigger>,
     mut players: Query<
         (
             &InNode,

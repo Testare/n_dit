@@ -15,67 +15,65 @@ publish = false
 
 ### BEGIN HAKARI SECTION
 [dependencies]
-anstream = { version = "0.6" }
-bevy = { git = "https://github.com/Testare/bevy.git", branch = "bevy-0.16-bookmark", default-features = false, features = ["bevy_audio", "bevy_log", "bevy_remote", "bevy_render", "bevy_scene", "bevy_window", "file_watcher", "mp3", "multi_threaded", "serialize", "shader_format_glsl", "std", "wav"] }
-bevy_audio = { git = "https://github.com/Testare/bevy.git", branch = "bevy-0.16-bookmark", default-features = false, features = ["mp3", "wav"] }
-bevy_internal = { git = "https://github.com/Testare/bevy.git", branch = "bevy-0.16-bookmark", default-features = false, features = ["bevy_asset", "bevy_log", "bevy_remote", "bevy_scene", "bevy_window", "file_watcher", "mp3", "multi_threaded", "shader_format_glsl", "wav"] }
-derive_more = { version = "1", default-features = false, features = ["as_ref", "deref", "deref_mut", "display", "error", "from", "into", "std"] }
+aho-corasick = { version = "1" }
+bevy = { version = "0.20", default-features = false, features = ["bevy_asset", "bevy_audio", "bevy_log", "bevy_material", "bevy_remote", "bevy_render", "bevy_scene", "bevy_window", "bevy_world_serialization", "file_watcher", "mp3", "multi_threaded", "serialize", "std", "wav"] }
+bevy_audio = { version = "0.20", default-features = false, features = ["mp3", "wav"] }
+bevy_internal = { version = "0.20", default-features = false, features = ["bevy_log", "bevy_material", "bevy_remote", "bevy_render", "bevy_scene", "bevy_world_serialization", "file_watcher", "mp3", "multi_threaded", "wav"] }
 disqualified = { version = "1" }
-either = { version = "1", default-features = false, features = ["use_std"] }
-env_filter = { version = "0.1", default-features = false, features = ["regex"] }
+either = { version = "1", features = ["use_std"] }
+env_filter = { version = "2", default-features = false, features = ["regex", "std"] }
 env_logger = { version = "0.11" }
 erased-serde = { version = "0.4" }
-getrandom = { version = "0.2", default-features = false, features = ["std"] }
-hashbrown = { version = "0.15", features = ["serde"] }
+getrandom = { version = "0.4", default-features = false, features = ["std", "sys_rng"] }
+hashbrown-9067fe90e8c1f593 = { package = "hashbrown", version = "0.17", default-features = false, features = ["default-hasher", "inline-more", "raw-entry"] }
+hashbrown-986da7b5efc2b80e = { package = "hashbrown", version = "0.16", features = ["serde"] }
+icu_locale_core = { version = "2", default-features = false, features = ["alloc", "serde", "zerovec"] }
 indexmap = { version = "2", features = ["serde"] }
-lock_api = { version = "0.4", features = ["arc_lock"] }
-once_cell = { version = "1" }
-parking_lot = { version = "0.12", features = ["arc_lock", "send_guard"] }
-rand = { version = "0.8", features = ["small_rng"] }
+rand = { version = "0.10", default-features = false, features = ["std", "sys_rng"] }
 regex = { version = "1" }
-regex-automata = { version = "0.4", default-features = false, features = ["dfa-onepass", "hybrid", "meta", "nfa-backtrack", "perf-inline", "perf-literal", "unicode"] }
+regex-automata = { version = "0.4" }
 regex-syntax = { version = "0.8" }
-rodio = { version = "0.20", default-features = false, features = ["mp3", "wav"] }
-ryu = { version = "1", default-features = false, features = ["small"] }
+rodio = { version = "0.22", default-features = false, features = ["hound", "mp3", "playback", "tracing"] }
 serde = { version = "1", features = ["alloc", "derive", "rc"] }
-smallvec = { version = "1", default-features = false, features = ["const_new", "union"] }
-tinyvec = { version = "1", features = ["std"] }
-toml_datetime = { version = "0.6", default-features = false, features = ["serde"] }
+serde_core = { version = "1", features = ["alloc", "rc"] }
+tinystr = { version = "0.8", default-features = false, features = ["alloc", "serde", "zerovec"] }
+toml_datetime-3b31131e45eafb45 = { package = "toml_datetime", version = "0.6", default-features = false, features = ["serde"] }
+toml_datetime-dff4ba8e3ae991db = { package = "toml_datetime", version = "1", features = ["serde"] }
 toml_edit = { version = "0.22", default-features = false, features = ["display", "parse", "serde"] }
+toml_parser = { version = "1" }
 tracing = { version = "0.1", features = ["log"] }
 uuid = { version = "1", features = ["serde", "v4"] }
+winnow = { version = "1" }
 
 [build-dependencies]
-anstream = { version = "0.6" }
-bevy = { git = "https://github.com/Testare/bevy.git", branch = "bevy-0.16-bookmark", default-features = false, features = ["bevy_audio", "bevy_log", "bevy_remote", "bevy_render", "bevy_scene", "bevy_window", "file_watcher", "mp3", "multi_threaded", "serialize", "shader_format_glsl", "std", "wav"] }
-bevy_audio = { git = "https://github.com/Testare/bevy.git", branch = "bevy-0.16-bookmark", default-features = false, features = ["mp3", "wav"] }
-bevy_internal = { git = "https://github.com/Testare/bevy.git", branch = "bevy-0.16-bookmark", default-features = false, features = ["bevy_asset", "bevy_log", "bevy_remote", "bevy_scene", "bevy_window", "file_watcher", "mp3", "multi_threaded", "shader_format_glsl", "wav"] }
-derive_more = { version = "1", default-features = false, features = ["as_ref", "deref", "deref_mut", "display", "error", "from", "into", "std"] }
-derive_more-impl = { version = "1", features = ["as_ref", "deref", "deref_mut", "display", "error", "from", "into"] }
+aho-corasick = { version = "1" }
+bevy = { version = "0.20", default-features = false, features = ["bevy_asset", "bevy_audio", "bevy_log", "bevy_material", "bevy_remote", "bevy_render", "bevy_scene", "bevy_window", "bevy_world_serialization", "file_watcher", "mp3", "multi_threaded", "serialize", "std", "wav"] }
+bevy_audio = { version = "0.20", default-features = false, features = ["mp3", "wav"] }
+bevy_internal = { version = "0.20", default-features = false, features = ["bevy_log", "bevy_material", "bevy_remote", "bevy_render", "bevy_scene", "bevy_world_serialization", "file_watcher", "mp3", "multi_threaded", "wav"] }
 disqualified = { version = "1" }
-either = { version = "1", default-features = false, features = ["use_std"] }
-env_filter = { version = "0.1", default-features = false, features = ["regex"] }
+either = { version = "1", features = ["use_std"] }
+env_filter = { version = "2", default-features = false, features = ["regex", "std"] }
 env_logger = { version = "0.11" }
 erased-serde = { version = "0.4" }
-getrandom = { version = "0.2", default-features = false, features = ["std"] }
-hashbrown = { version = "0.15", features = ["serde"] }
+getrandom = { version = "0.4", default-features = false, features = ["std", "sys_rng"] }
+hashbrown-9067fe90e8c1f593 = { package = "hashbrown", version = "0.17", default-features = false, features = ["default-hasher", "inline-more", "raw-entry"] }
+hashbrown-986da7b5efc2b80e = { package = "hashbrown", version = "0.16", features = ["serde"] }
+icu_locale_core = { version = "2", default-features = false, features = ["alloc", "serde", "zerovec"] }
 indexmap = { version = "2", features = ["serde"] }
-lock_api = { version = "0.4", features = ["arc_lock"] }
-once_cell = { version = "1" }
-parking_lot = { version = "0.12", features = ["arc_lock", "send_guard"] }
-rand = { version = "0.8", features = ["small_rng"] }
+rand = { version = "0.10", default-features = false, features = ["std", "sys_rng"] }
 regex = { version = "1" }
-regex-automata = { version = "0.4", default-features = false, features = ["dfa-onepass", "hybrid", "meta", "nfa-backtrack", "perf-inline", "perf-literal", "unicode"] }
+regex-automata = { version = "0.4" }
 regex-syntax = { version = "0.8" }
-rodio = { version = "0.20", default-features = false, features = ["mp3", "wav"] }
-ryu = { version = "1", default-features = false, features = ["small"] }
+rodio = { version = "0.22", default-features = false, features = ["hound", "mp3", "playback", "tracing"] }
 serde = { version = "1", features = ["alloc", "derive", "rc"] }
-smallvec = { version = "1", default-features = false, features = ["const_new", "union"] }
-syn = { version = "2", features = ["extra-traits", "fold", "full", "visit", "visit-mut"] }
-tinyvec = { version = "1", features = ["std"] }
-toml_datetime = { version = "0.6", default-features = false, features = ["serde"] }
+serde_core = { version = "1", features = ["alloc", "rc"] }
+tinystr = { version = "0.8", default-features = false, features = ["alloc", "serde", "zerovec"] }
+toml_datetime-3b31131e45eafb45 = { package = "toml_datetime", version = "0.6", default-features = false, features = ["serde"] }
+toml_datetime-dff4ba8e3ae991db = { package = "toml_datetime", version = "1", features = ["serde"] }
 toml_edit = { version = "0.22", default-features = false, features = ["display", "parse", "serde"] }
+toml_parser = { version = "1" }
 tracing = { version = "0.1", features = ["log"] }
 uuid = { version = "1", features = ["serde", "v4"] }
+winnow = { version = "1" }
 
 ### END HAKARI SECTION

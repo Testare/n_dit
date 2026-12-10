@@ -1,6 +1,6 @@
 use std::sync::LazyLock;
 
-use charmi::{charmi_toml, CharmiImage};
+use charmi::{CharmiImage, charmi_toml};
 use game_core::node::{
     Claimed, InNode, Mon, Node, OnTeam, Pickup, TeamStatus, VictoryAward, VictoryStatus,
 };
@@ -8,7 +8,7 @@ use game_core::player::{ForPlayer, Player};
 
 use crate::layout::{StyleTty, VisibilityTty};
 use crate::prelude::*;
-use crate::render::{RenderTtySet, TerminalRendering, RENDER_TTY_SCHEDULE};
+use crate::render::{RENDER_TTY_SCHEDULE, RenderTtySet, TerminalRendering};
 
 #[derive(Debug)]
 pub struct NodePopupsPlugin;

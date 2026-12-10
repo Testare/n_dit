@@ -1,12 +1,12 @@
 use charmi::CharmiImage;
-use game_core::player::{ForPlayer, Player};
 use game_core::NDitCoreSet;
+use game_core::player::{ForPlayer, Player};
 
 use super::{NodeUi, NodeUiQItem};
 use crate::key_map::NamedInput;
 use crate::layout::{CalculatedSizeTty, StyleTty};
 use crate::prelude::*;
-use crate::render::{RenderTtySet, TerminalRendering, RENDER_TTY_SCHEDULE};
+use crate::render::{RENDER_TTY_SCHEDULE, RenderTtySet, TerminalRendering};
 use crate::{KeyMap, Submap};
 
 #[derive(Component, Debug, Default, Deref, DerefMut, Reflect)]
@@ -16,7 +16,7 @@ pub struct MessageBarUi(pub Vec<String>);
 pub struct MessageBarUiPlugin;
 
 pub fn kb_messages(
-    mut ev_keys: EventReader<KeyEvent>,
+    mut ev_keys: MessageReader<KeyEvent>,
     mut message_bar_ui: Query<(&mut MessageBarUi, &ForPlayer)>,
     players: Query<(Entity, &KeyMap), With<Player>>,
 ) {

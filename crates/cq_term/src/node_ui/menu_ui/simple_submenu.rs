@@ -7,7 +7,7 @@ use super::{NodePieceQ, NodeUi, SelectedNodePiece, SimpleSubmenu};
 use crate::layout::{CalculatedSizeTty, StyleTty};
 use crate::node_ui::NodeUiQItem;
 use crate::prelude::*;
-use crate::render::{RenderTtySet, TerminalRendering, RENDER_TTY_SCHEDULE};
+use crate::render::{RENDER_TTY_SCHEDULE, RenderTtySet, TerminalRendering};
 
 #[derive(Debug)]
 pub struct SimpleSubMenuPlugin<S> {

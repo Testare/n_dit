@@ -38,11 +38,11 @@ pub trait SimpleSubmenu {
         })
     }
 
-    fn height(selected: &NodePieceQItem<'_>) -> Option<usize>;
+    fn height(selected: &NodePieceQItem<'_, '_>) -> Option<usize>;
 
     fn render(
         player: Entity,
-        selected: &NodePieceQItem<'_>,
+        selected: &NodePieceQItem<'_, '_>,
         size: &CalculatedSizeTty,
         sys_param: &<Self::RenderSystemParam as SystemParam>::Item<'_, '_>,
     ) -> Option<CharmiImage>;

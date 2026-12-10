@@ -1,7 +1,7 @@
 use std::sync::OnceLock;
 
-use charmi::style::CharmiStyle;
 use charmi::ColorDef;
+use charmi::style::CharmiStyle;
 use game_core::registry::Registry;
 use serde::{Deserialize, Serialize};
 

@@ -3,7 +3,7 @@ use game_core::prelude::*;
 
 use super::{NodeUi, NodeUiQItem};
 use crate::layout::StyleTty;
-use crate::render::{RenderTtySet, TerminalRendering, RENDER_TTY_SCHEDULE};
+use crate::render::{RENDER_TTY_SCHEDULE, RenderTtySet, TerminalRendering};
 
 #[derive(Component, Default)]
 pub struct TitleBarUi;

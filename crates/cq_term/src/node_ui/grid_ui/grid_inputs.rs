@@ -7,7 +7,7 @@ use game_core::node::{
 use game_core::op::CoreOps;
 use game_core::player::{ForPlayer, Player};
 
-use super::{calculate_ui_components, GridHoverPoint, GridUi, LastGridHoverPoint, Scroll2d};
+use super::{GridHoverPoint, GridUi, LastGridHoverPoint, Scroll2d, calculate_ui_components};
 use crate::base_ui::context_menu::{ContextAction, ContextActions};
 use crate::input_event::{MouseEventTty, MouseEventTtyKind};
 use crate::key_map::NamedInput;
@@ -238,7 +238,7 @@ pub fn sys_grid_context_actions(
 
 pub fn handle_layout_events(
     mut res_ui_ops: ResMut<UiOps>,
-    mut evr_mouse: EventReader<MouseEventTty>,
+    mut evr_mouse: MessageReader<MouseEventTty>,
     q_grid_ui: Query<AsDerefCopied<ForPlayer>, With<GridUi>>,
 ) {
     for event in evr_mouse.read() {
@@ -255,7 +255,7 @@ pub fn kb_grid(
     ast_actions: Res<Assets<Action>>,
     mut res_core_ops: ResMut<CoreOps>,
     mut res_ui_ops: ResMut<UiOps>,
-    mut ev_keys: EventReader<KeyEvent>,
+    mut ev_keys: MessageReader<KeyEvent>,
     nodes: Query<(&EntityGrid, &ActiveCurio, &CurrentTurn), With<Node>>,
     players: Query<
         (

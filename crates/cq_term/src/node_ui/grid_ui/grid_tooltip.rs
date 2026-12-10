@@ -83,7 +83,7 @@ pub fn sys_grid_ui_tooltip(
                 let node_piece_q = node_pieces.get(active_curio_id).ok()?; // TODO debug assert here
                 let curio_head = grid.head(active_curio_id)?;
                 if available_moves.contains_key(&hover_point)
-                    && curio_head.manhattan_distance(&hover_point) == 1
+                    && curio_head.manhattan_distance(hover_point) == 1
                 {
                     let name = node_piece_q_name(&node_piece_q);
                     let dir = curio_head.dirs_to(&hover_point)[0]

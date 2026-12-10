@@ -1,11 +1,11 @@
 use std::borrow::Cow;
 
 use charmi::CharmiImage;
+use game_core::NDitCoreSet;
 use game_core::card::{Card, CardQuery, Deck};
 use game_core::node::{AccessPoint, NodeOp, PlayedCards};
 use game_core::op::CoreOps;
 use game_core::player::{ForPlayer, Player};
-use game_core::NDitCoreSet;
 
 use crate::base_ui::context_menu::{ContextAction, ContextActions};
 use crate::base_ui::{HoverPoint, Tooltip};
@@ -18,7 +18,7 @@ use crate::node_ui::node_context_actions::NodeContextActions;
 use crate::node_ui::node_ui_op::FocusTarget;
 use crate::node_ui::{NodeUi, NodeUiOp, NodeUiQItem, SelectedAction, SelectedNodePiece};
 use crate::prelude::*;
-use crate::render::{RenderTtySet, TerminalRendering, RENDER_TTY_SCHEDULE};
+use crate::render::{RENDER_TTY_SCHEDULE, RenderTtySet, TerminalRendering};
 use crate::{KeyMap, Submap};
 
 #[derive(Default)]
@@ -70,7 +70,7 @@ pub struct LoadCardContextAction(Entity);
 
 impl MenuUiCardSelection {
     pub fn handle_layout_events(
-        mut evr_mouse: EventReader<MouseEventTty>,
+        mut evr_mouse: MessageReader<MouseEventTty>,
         mut res_ui_ops: ResMut<UiOps>,
         mut ui: Query<(
             &mut Self,
@@ -175,7 +175,7 @@ impl MenuUiCardSelection {
             With<Player>,
         >,
         access_points: Query<&AccessPoint>,
-        mut ev_keys: EventReader<KeyEvent>,
+        mut ev_keys: MessageReader<KeyEvent>,
     ) {
         for KeyEvent { code, modifiers } in ev_keys.read() {
             for (player, key_map, deck, selected_entity, focus_opt, played_cards) in players.iter()

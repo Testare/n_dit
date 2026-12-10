@@ -183,7 +183,7 @@ pub enum AnimationPlayerState {
 }
 
 pub fn sys_update_animations(
-    mut evr_ast_animation: EventReader<AssetEvent<CharmiAnimation>>,
+    mut evr_ast_animation: MessageReader<AssetEvent<CharmiAnimation>>,
     ast_animation: Res<Assets<CharmiAnimation>>,
     mut animation_player: Query<&mut AnimationPlayer>,
 ) {

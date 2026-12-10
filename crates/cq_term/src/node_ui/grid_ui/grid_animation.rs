@@ -1,5 +1,5 @@
 use bevy::audio::{AudioPlayer, Volume};
-use charmi::{charmi_toml, CharmiActor, CharmiAnimation, CharmiImage};
+use charmi::{CharmiActor, CharmiAnimation, CharmiImage, charmi_toml};
 use game_core::node::{InNode, NodeOp, NodePiece};
 use game_core::op::OpResult;
 use game_core::player::{ForPlayer, Player};
@@ -21,7 +21,7 @@ pub struct GridUiAnimation;
 pub fn sys_grid_animations(
     mut commands: Commands,
     fx: Res<Fx>,
-    mut ev_node_op: EventReader<OpResult<NodeOp>>,
+    mut ev_node_op: MessageReader<OpResult<NodeOp>>,
     players: Query<(Entity, &InNode), With<Player>>,
     mut assets_animation: ResMut<Assets<CharmiAnimation>>,
     mut grid_animation_player: Query<(&mut AnimationPlayer, &ForPlayer), With<GridUiAnimation>>,

@@ -7,8 +7,8 @@ use pad::PadStr;
 use serde::{Deserialize, Serialize};
 use taffy::prelude::{Display, Style};
 
-use super::render::{RenderTtySet, TerminalRendering, RENDER_TTY_SCHEDULE};
 use super::TerminalWindow;
+use super::render::{RENDER_TTY_SCHEDULE, RenderTtySet, TerminalRendering};
 use crate::prelude::*;
 use crate::render::RenderOrder;
 
@@ -52,7 +52,7 @@ pub struct LayoutRenderTree;
 pub struct UiFocusOnClick;
 
 ///Event indicating that the layout was recalculated
-#[derive(Debug, Event)]
+#[derive(Debug, Message)]
 pub struct LayoutUpdatedEvent;
 
 /// Indicates the UI element that is being focused on for
@@ -162,15 +162,7 @@ impl StyleTty {
 impl Plugin for TaffyTuiLayoutPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Taffy>()
-            .register_type::<CalculatedSizeTty>()
-            .register_type::<GlobalTranslationTty>()
-            .register_type::<LayoutRoot>()
-            .register_type::<StyleTty>()
-            .register_type::<UiFocus>()
-            .register_type::<UiFocusCycleOrder>()
-            .register_type::<UiFocusOnClick>()
-            .register_type::<VisibilityTty>()
-            .add_event::<LayoutUpdatedEvent>()
+            .add_message::<LayoutUpdatedEvent>()
             .add_systems(Last, remove_ui_focus_if_not_displayed)
             .add_systems(
                 RENDER_TTY_SCHEDULE,
@@ -318,21 +310,25 @@ fn taffy_apply_style_updates(
     }
 }
 
+// TODO use observers instead for immediate adjustments.
 fn taffy_apply_hierarchy_updates(
     mut taffy: ResMut<Taffy>,
     nodes: Query<&NodeTty>,
     new_child_nodes: Query<(&NodeTty, &Children), Changed<Children>>,
 ) {
     for (parent, children) in new_child_nodes.iter() {
-        let children_nodes: Vec<taffy::tree::NodeId> =
-            nodes.iter_many(children).map(|node| **node).collect();
+        let children_nodes: Vec<taffy::tree::NodeId> = nodes
+            .iter_many(children)
+            .matched()
+            .map(|node| **node)
+            .collect();
         taffy.set_children(**parent, &children_nodes).unwrap();
     }
 }
 
 fn calculate_layouts(
     mut taffy: ResMut<Taffy>,
-    mut evw_layout_updated: EventWriter<LayoutUpdatedEvent>,
+    mut evw_layout_updated: MessageWriter<LayoutUpdatedEvent>,
     window: Res<TerminalWindow>,
     roots: Query<(Entity, &NodeTty, NameOrEntity), Without<ChildOf>>,
     children: Query<&Children>,
@@ -398,7 +394,10 @@ fn calculate_layouts(
                     render_order += 1;
                     *translation
                 } else {
-                    log::warn!("Child of TUI component without all TUI components, possible weird behavior: {:?}", id);
+                    log::warn!(
+                        "Child of TUI component without all TUI components, possible weird behavior: {:?}",
+                        id
+                    );
                     offset
                 }
             });

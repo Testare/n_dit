@@ -30,12 +30,12 @@ pub mod prelude {
 
 use std::io::stdout;
 use std::panic;
-use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::sync::Mutex;
+use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::time::Duration;
 
 use crossterm::execute;
-use input_event::{sys_mouse_tty, CrosstermEvent, MouseEventTty, MouseLastPositionTty};
+use input_event::{CrosstermEvent, MouseEventTty, MouseLastPositionTty, sys_mouse_tty};
 use prelude::*;
 
 use self::configuration::DrawConfiguration;
@@ -69,10 +69,10 @@ impl Plugin for CharmiePlugin {
                 render::RenderTtyPlugin,
                 tutorial_ui::TutorialUiPlugin,
             ))
-            .add_event::<CrosstermEvent>()
-            .add_event::<KeyEvent>()
-            .add_event::<MouseEvent>()
-            .add_event::<MouseEventTty>()
+            .add_message::<CrosstermEvent>()
+            .add_message::<KeyEvent>()
+            .add_message::<MouseEvent>()
+            .add_message::<MouseEventTty>()
             .add_systems(PreUpdate, sys_mouse_tty)
             .add_systems(Startup, fx::sys_init_fx)
             .add_systems(First, term_event_listener.in_set(NDitCoreSet::RawInputs))
@@ -235,8 +235,8 @@ fn exit_key(
     res_time: Res<Time<Real>>,
     res_framecount: Res<FrameCount>,
     term_config: Res<TermConfig>,
-    mut ev_key: EventReader<KeyEvent>,
-    mut exit: EventWriter<bevy::app::AppExit>,
+    mut ev_key: MessageReader<KeyEvent>,
+    mut exit: MessageWriter<bevy::app::AppExit>,
     mut local_stopwatch: Local<Option<Stopwatch>>,
 ) {
     let stopwatch = local_stopwatch.get_or_insert_with(Stopwatch::new);
@@ -263,9 +263,9 @@ fn exit_key(
 /// provide "CrosstermEvent" as a convenient way to refer to them)
 fn term_event_listener(
     term_listener: Res<TermEventListener>,
-    mut ev_crossterm: EventWriter<CrosstermEvent>,
-    mut ev_mouse: EventWriter<MouseEvent>,
-    mut ev_key: EventWriter<KeyEvent>,
+    mut ev_crossterm: MessageWriter<CrosstermEvent>,
+    mut ev_mouse: MessageWriter<MouseEvent>,
+    mut ev_key: MessageWriter<KeyEvent>,
 ) {
     let lock = term_listener.try_lock();
     match lock {
@@ -299,7 +299,7 @@ fn term_event_listener(
 }
 
 fn terminal_size_adjustment(
-    mut inputs: EventReader<CrosstermEvent>,
+    mut inputs: MessageReader<CrosstermEvent>,
     mut window: ResMut<TerminalWindow>,
 ) {
     for input in inputs.read() {

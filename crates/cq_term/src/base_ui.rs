@@ -5,8 +5,8 @@ mod popup;
 use std::borrow::{Borrow, Cow};
 
 use bevy::ecs::query::Has;
-use charmi::style::CharmiStyle;
 use charmi::CharmiImage;
+use charmi::style::CharmiStyle;
 use crossterm::style::{ContentStyle, Stylize};
 use game_core::NDitCoreSet;
 use pad::PadStr;
@@ -18,7 +18,7 @@ use crate::input_event::{
 };
 use crate::layout::{CalculatedSizeTty, StyleTty};
 use crate::prelude::*;
-use crate::render::{RenderTtySet, TerminalRendering, RENDER_TTY_SCHEDULE};
+use crate::render::{RENDER_TTY_SCHEDULE, RenderTtySet, TerminalRendering};
 
 /// Represents a component that can be scrolled both horizontally and vertically
 /// Currently, this scroll has to be used directly by the rendering systems individually
@@ -290,7 +290,7 @@ pub fn sys_tooltip_on_hover(
 }
 
 pub fn sys_apply_hover(
-    mut evr_mouse_tty: EventReader<MouseEventTty>,
+    mut evr_mouse_tty: MessageReader<MouseEventTty>,
     mut hoverable_ui: Query<(AsDerefMut<HoverPoint>,)>,
 ) {
     for event in evr_mouse_tty.read() {

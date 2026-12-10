@@ -1,12 +1,12 @@
 use std::borrow::Cow;
 
 use charmi::{CharmiAnimation, CharmiImage};
+use game_core::NDitCoreSet;
 use game_core::card::{Action, CardDefinition};
 use game_core::common::daddy::Daddy;
 use game_core::op::OpResult;
 use game_core::player::{ForPlayer, Player};
 use game_core::shop::{self, InShop, ShopId, ShopInventory, ShopOp};
-use game_core::NDitCoreSet;
 use getset::CopyGetters;
 
 use super::UiOps;
@@ -266,7 +266,7 @@ pub fn sys_open_shop_ui(
     ast_card: Res<Assets<CardDefinition>>,
     res_shop_ui_ca: Res<ShopUiContextActions>,
     res_draw_config: Res<DrawConfiguration>,
-    mut evr_shop_op: EventReader<OpResult<ShopOp>>,
+    mut evr_shop_op: MessageReader<OpResult<ShopOp>>,
     q_player_entering_shop: Query<&InShop, With<Player>>,
     q_shop_listing_ui: Query<(&ForPlayer, Entity), With<ShopListingUi>>,
     q_shop: Query<AsDeref<ShopInventory>, With<ShopId>>,
@@ -328,7 +328,7 @@ pub fn sys_open_shop_ui(
 
 fn sys_leave_shop_ui(
     mut commands: Commands,
-    mut evr_shop_op: EventReader<OpResult<ShopOp>>,
+    mut evr_shop_op: MessageReader<OpResult<ShopOp>>,
     q_shop_listing_ui: Query<(&ForPlayer, Entity), With<ShopListingUi>>,
     q_player_not_in_shop: Query<(), (With<Player>, Without<InShop>)>,
     mut q_shop_ui: Query<
@@ -519,7 +519,7 @@ fn sys_update_item_details_description(
 }
 
 fn sys_buy_notification_ui(
-    mut evr_shop_op: EventReader<OpResult<ShopOp>>,
+    mut evr_shop_op: MessageReader<OpResult<ShopOp>>,
     mut ast_animation: ResMut<Assets<CharmiAnimation>>,
     mut q_shop_notification: Query<(&ForPlayer, &mut AnimationPlayer), With<ShopNotification>>,
 ) {
