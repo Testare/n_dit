@@ -85,8 +85,7 @@ impl MenuUiCardSelection {
         for layout_event in evr_mouse.read() {
             if let Ok((mut card_selection, size, ForPlayer(player), mut selected_item, is_padded)) =
                 ui.get_mut(layout_event.entity())
-            {
-                if let Ok((deck, mut selected_action)) = players.get_mut(*player) {
+                && let Ok((deck, mut selected_action)) = players.get_mut(*player) {
                     let max_scroll = (deck.different_cards_len() + 1).saturating_sub(size.height());
                     match layout_event.event_kind() {
                         MouseEventTtyKind::ScrollDown => {
@@ -127,7 +126,6 @@ impl MenuUiCardSelection {
                         _ => {},
                     }
                 }
-            }
         }
     }
 
@@ -346,11 +344,9 @@ impl MenuUiCardSelection {
                                 card_charmi.add_text("▶");
                             }
 
-                            let style = is_mouse_hover
-                                .then(|| res_draw_config.color_scheme().menu_hover())
-                                .unwrap_or_default();
+                            let style = if is_mouse_hover { res_draw_config.color_scheme().menu_hover() } else { Default::default() };
                             card_charmi
-                                .style(&style)
+                                .style(style)
                                 .add_text(&name)
                                 .no_style()
                                 .set_cursor(size.width() - 4, 0)
@@ -473,8 +469,8 @@ pub fn sys_create_load_context_items(
                 continue;
             }
             for card_id in deck.cards_iter() {
-                if !q_load_card_ca.contains(card_id) {
-                    if let Ok(card) = q_card.get(card_id) {
+                if !q_load_card_ca.contains(card_id)
+                    && let Ok(card) = q_card.get(card_id) {
                         let ca_name = format!("Load {} to access point", card.nickname_or_name());
                         let load_card_ca = commands.spawn((
                             Name::new(ca_name.clone()),
@@ -503,7 +499,6 @@ pub fn sys_create_load_context_items(
                             .insert(LoadCardContextAction(load_card_ca))
                             .add_child(load_card_ca);
                     }
-                }
             }
         }
     }

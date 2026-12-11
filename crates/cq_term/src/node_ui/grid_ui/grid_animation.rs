@@ -170,7 +170,7 @@ fn generate_animation_from_damages(
             for (i, UVec2 { x, y }) in damages.iter().enumerate().skip(i) {
                 let cell = if let (Some(target_head), true) = (&target_head, i == damages.len() - 1)
                 {
-                    &target_head
+                    target_head
                 } else {
                     &damage_cell
                 };

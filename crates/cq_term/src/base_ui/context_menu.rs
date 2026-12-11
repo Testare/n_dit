@@ -485,7 +485,7 @@ fn sys_display_context_menu(
 
         use taffy::prelude::*;
         charmi
-            .style(&cm_style)
+            .style(cm_style)
             .add_text("┍")
             .add_text(&"━".repeat((target_width - 2) as usize))
             .add_line("┑");
@@ -509,7 +509,7 @@ fn sys_display_context_menu(
                             ..default()
                         }),
                         MouseEventListener,
-                        Name::new(format!("Context Menu Item [{}]", &context_menu_item.0)),
+                        Name::new(format!("Context Menu Item [{}]", context_menu_item.0)),
                         TerminalRendering::new(
                             CharmiImage::build_dynamic()
                                 .add_line(&context_menu_item.0)
@@ -616,7 +616,7 @@ fn sys_render_context_items(
         };
         rendering.update_charmi(
             CharmiImage::build_dynamic()
-                .style(&style)
+                .style(style)
                 .add_text(context_menu_item.0.as_str())
                 .build(),
         );

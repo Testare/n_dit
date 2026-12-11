@@ -84,8 +84,7 @@ impl MenuUiActions {
 
                 if let Some(named_input) =
                     key_map.named_input_for_key(Submap::Node, *code, *modifiers)
-                {
-                    if let Some((actions, is_tapped)) = selected_entity.of(&node_pieces) {
+                    && let Some((actions, is_tapped)) = selected_entity.of(&node_pieces) {
                         match named_input {
                             NamedInput::Direction(dir) => {
                                 let actions_bound = actions.len();
@@ -116,8 +115,7 @@ impl MenuUiActions {
                                 } else if let Some(action) = actions
                                     .get(selected_action.unwrap_or_default())
                                     .and_then(|handle| ast_actions.get(handle))
-                                {
-                                    if action.range().is_none() {
+                                    && action.range().is_none() {
                                         res_core_ops.request(
                                             player_id,
                                             NodeOp::PerformCurioAction {
@@ -127,12 +125,10 @@ impl MenuUiActions {
                                             },
                                         );
                                     }
-                                }
                             },
                             _ => {},
                         }
                     }
-                }
             }
         }
     }
@@ -220,15 +216,13 @@ impl MenuUiActions {
 
                         for (idx, action) in piece_actions.iter().enumerate() {
                             if let Some(action) = ast_actions.get(action) {
-                                let style = (Some(idx) == hover_index)
-                                    .then(|| res_draw_config.color_scheme().menu_hover())
-                                    .unwrap_or_default();
+                                let style = if Some(idx) == hover_index { res_draw_config.color_scheme().menu_hover() } else { Default::default() };
                                 let action_text = if Some(idx) == **selected_action {
                                     format!("▶{}", action.id())
                                 } else {
                                     action.id().to_string()
                                 };
-                                charmi.style(&style).add_line(&action_text);
+                                charmi.style(style).add_line(&action_text);
                             }
                         }
                         charmi.build()

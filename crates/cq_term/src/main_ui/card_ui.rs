@@ -68,11 +68,10 @@ pub fn sys_update_short_name(
 ) {
     for updated_key in evr_reg_update.read() {
         for (id, base_name) in q_card.iter() {
-            if *base_name == **updated_key {
-                if let Some(short_name) = reg_short_names.get(base_name.as_str()) {
+            if *base_name == **updated_key
+                && let Some(short_name) = reg_short_names.get(base_name.as_str()) {
                     commands.entity(id).insert(short_name.clone());
                 }
-            }
         }
     }
 }

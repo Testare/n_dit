@@ -353,11 +353,10 @@ fn opsys_node_action(
             })
             .ok_or("That action is not defined".invalid())?;
 
-        if let Some(range) = action_def.range() {
-            if !range.in_range_of(grid.as_ref(), curio_id, target) {
+        if let Some(range) = action_def.range()
+            && !range.in_range_of(grid.as_ref(), curio_id, target) {
                 Err("Target out of range".invalid())?;
             }
-        }
         for prereq in action_def.prereqs() {
             if !prereq.satisfied(&grid, curio_id, target) {
                 Err("Prerequisites not satisfied".invalid())?;

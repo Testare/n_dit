@@ -161,13 +161,12 @@ fn sys_dialog_response_to_node_op(
                 }
             }
         }
-        if let Some(move_option) = move_option {
-            if let Err(e) = runner.select_option(move_option) {
+        if let Some(move_option) = move_option
+            && let Err(e) = runner.select_option(move_option) {
                 log::error!(
                     " Error triggering option {move_option:?} from op path event {dialog_trigger_name:?}: {e:?}",
                 );
             }
             // dialog
-        }
     }
 }

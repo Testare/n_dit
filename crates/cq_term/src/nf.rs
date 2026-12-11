@@ -105,11 +105,10 @@ impl FromWorld for NfContextActions {
                         if let (Some(dialog), None) = (
                             world.get::<Dialog>(player_id),
                             world.get::<InTutorial>(player_id),
-                        ) {
-                            if dialog.line().is_some() {
+                        )
+                            && dialog.line().is_some() {
                                 return None;
                             }
-                        }
 
                         // Do not allow selecting pieces while in shop
                         if world.get::<InShop>(player_id).is_some() {
@@ -282,11 +281,10 @@ fn sys_nf_node_ui_display(
                 }
             });
 
-            if let Some(next_timing) = next_timing {
-                if ap.timing() != next_timing {
+            if let Some(next_timing) = next_timing
+                && ap.timing() != next_timing {
                     ap.set_timing(next_timing);
                 }
-            }
         }
     }
 }

@@ -137,7 +137,7 @@ impl CharmiBuilder {
             },
             CharmiBuilderMode::FixedSize { image } => {
                 let cells = std::mem::take(&mut image.cells);
-                if cells.len() > 0 {
+                if !cells.is_empty() {
                     CharmiBuilderMode::Dynamic {
                         width: Some(new_width as usize),
                         lines: vec![],
@@ -175,7 +175,7 @@ impl CharmiBuilder {
             },
             CharmiBuilderMode::FixedSize { image } => {
                 let cells = std::mem::take(&mut image.cells);
-                if cells.len() > 0 {
+                if !cells.is_empty() {
                     CharmiBuilderMode::Dynamic {
                         width: None,
                         lines: cells.chunks(image.width as usize).map(Vec::from).collect(),
@@ -339,7 +339,7 @@ impl CharmiBuilder {
 
     pub fn add_line_option<T: Deref<Target = str>>(&mut self, text: Option<T>) -> &mut Self {
         if let Some(text) = text {
-            self.add_line(&*text);
+            self.add_line(&text);
         }
         self
     }

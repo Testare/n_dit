@@ -12,8 +12,8 @@ pub fn adjust_scroll(
     mut ui: Query<(&CalculatedSizeTty, &mut Scroll2d, &ForPlayer), With<GridUi>>,
 ) {
     for (size, mut scroll, ForPlayer(player)) in ui.iter_mut() {
-        if let Ok((cursor, InNode(node))) = players.get(*player) {
-            if let Ok(grid) = node_grids.get(*node) {
+        if let Ok((cursor, InNode(node))) = players.get(*player)
+            && let Ok(grid) = node_grids.get(*node) {
                 scroll.x = scroll
                     .x
                     .min(cursor.x * 3) // Keeps node cursor from going off the left
@@ -25,6 +25,5 @@ pub fn adjust_scroll(
                     .min((grid.height() * 2 + 1).saturating_sub(size.height32())) // Keeps node cursor from going off the bottom
                     .max((cursor.y * 2 + 3).saturating_sub(size.height32())); // On resize, show as much grid as possible
             }
-        }
     }
 }

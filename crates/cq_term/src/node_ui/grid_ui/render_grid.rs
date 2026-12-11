@@ -48,8 +48,8 @@ pub fn render_grid_system(
     for (size, scroll, ForPlayer(player), hover_point, path_to_grid_point, mut rendering) in
         render_grid_q.iter_mut()
     {
-        if let Ok(player_ui_q) = players.get(*player) {
-            if let Ok((grid, active_curio)) = node_data.get(**player_ui_q.in_node) {
+        if let Ok(player_ui_q) = players.get(*player)
+            && let Ok((grid, active_curio)) = node_data.get(**player_ui_q.in_node) {
                 let grid_animation = grid_animation
                     .iter()
                     .find(|(_, _, for_player)| *player == ***for_player);
@@ -73,7 +73,6 @@ pub fn render_grid_system(
 
                 rendering.update_charmi(grid_rendering);
             }
-        }
     }
 }
 
@@ -132,15 +131,14 @@ fn render_grid(
         if hover_point.manhattan_distance(curio_head) != 1 {
             return None;
         }
-        if let Some(hover_entity) = grid.item_at(hover_point) {
-            if hover_entity != active_curio_id {
+        if let Some(hover_entity) = grid.item_at(hover_point)
+            && hover_entity != active_curio_id {
                 let entity_under_hover = node_pieces.get(hover_entity).ok()?;
                 if entity_under_hover.has_curio {
                     // A curio that is not the active curio means you can't move there
                     return None;
                 }
             }
-        }
         let dir = curio_head.dirs_to(&hover_point)[0]
             .expect("we should always have one direction to a point 1 manhattan distance away");
         Some((

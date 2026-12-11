@@ -107,11 +107,9 @@ pub trait TutorialOp: Op + Sized {
     ) -> Result<(), OpError> {
         if let Some(expected_tutorial_op) =
             in_tutorial.and_then(|&InTutorial(tutorial_id)| q_tutorials.get(tutorial_id).ok())
-        {
-            if !self.can_perform_during_tutorial(&expected_tutorial_op.0, advanced_check)? {
+            && !self.can_perform_during_tutorial(&expected_tutorial_op.0, advanced_check)? {
                 return Err("Not the action the tutorial indicated".invalid());
             }
-        }
         Ok(())
     }
 }
@@ -158,7 +156,7 @@ fn bind_set_tutorial_state(
                 return;
             };
             tutorial_state.0 = [Some(s0), s1, s2].into_iter().flatten().collect();
-            log::debug!("TutorialState updated to {:?}", &tutorial_state.0);
+            log::debug!("TutorialState updated to {:?}", tutorial_state.0);
         },
     )
 }

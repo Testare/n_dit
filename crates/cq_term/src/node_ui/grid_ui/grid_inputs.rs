@@ -53,12 +53,11 @@ impl FromWorld for GridContextActions {
                             if path.is_empty() {
                                 return None;
                             }
-                            if selected_piece != active_curio {
-                                if let Some(selected_piece) = selected_piece {
+                            if selected_piece != active_curio
+                                && let Some(selected_piece) = selected_piece {
                                     let curio_id = selected_piece;
                                     res_core_ops.request(player_id, NodeOp::ActivateCurio { curio_id })
                                 }
-                            }
                             // TODO Possibly configurable idea: Clicking moves you one space in that direction each time, instead of every step.
                             for &dir in path.iter().rev() {
                                 res_core_ops.request(player_id, NodeOp::MoveActiveCurio { dir })
@@ -242,12 +241,11 @@ pub fn handle_layout_events(
     q_grid_ui: Query<AsDerefCopied<ForPlayer>, With<GridUi>>,
 ) {
     for event in evr_mouse.read() {
-        if let Ok(player_id) = q_grid_ui.get(event.entity()) {
-            if let (MouseEventTtyKind::Down(_), true) = (event.event_kind(), event.is_top_entity())
+        if let Ok(player_id) = q_grid_ui.get(event.entity())
+            && let (MouseEventTtyKind::Down(_), true) = (event.event_kind(), event.is_top_entity())
             {
                 res_ui_ops.request(player_id, NodeUiOp::ChangeFocus(FocusTarget::Grid));
             }
-        }
     }
 }
 
@@ -346,8 +344,8 @@ pub fn kb_grid(
                                                 );
                                             },
                                             Some((1, actions)) => {
-                                                if let Some(action) = ast_actions.get(actions.0.first().expect("if the len is 1, there should be an action at 0")) {
-                                                    if action.range().is_none() {
+                                                if let Some(action) = ast_actions.get(actions.0.first().expect("if the len is 1, there should be an action at 0"))
+                                                    && action.range().is_none() {
                                                         res_core_ops.request(
                                                             player,
                                                             NodeOp::PerformCurioAction {
@@ -357,7 +355,6 @@ pub fn kb_grid(
                                                             },
                                                         );
                                                     }
-                                                }
                                             },
                                             _ => {},
                                         }
@@ -365,14 +362,13 @@ pub fn kb_grid(
                                     },
                                 );
                             // If the curio has an action menu, focus on it
-                            } else if let Some(curio_id) = **selected_entity {
-                                if **turn == *team && *team_phase != TeamPhase::Setup {
+                            } else if let Some(curio_id) = **selected_entity
+                                && **turn == *team && *team_phase != TeamPhase::Setup {
                                     res_core_ops.request(player, NodeOp::ActivateCurio { curio_id });
                                 }
-                            }
                         },
-                        NamedInput::Undo => {
-                            if selected_action.is_some() {
+                        NamedInput::Undo
+                            if selected_action.is_some() => {
                                 res_ui_ops.request(player, NodeUiOp::SetSelectedAction(None));
                                 if is_controlling_active_curio {
                                     active_curio.and_then(|active_curio_id| {
@@ -381,8 +377,7 @@ pub fn kb_grid(
                                         Some(())
                                     });
                                 }
-                            }
-                        },
+                            },
                         _ => {},
                     }
                     Some(())

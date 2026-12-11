@@ -148,8 +148,8 @@ impl ActionEffect {
                 action_metadata
             },
             ActionEffect::ModifyCapacity(capacity_change) => {
-                if let Some(target_id) = grid.item_at(target) {
-                    if let Ok((mut capacity, _)) = entity_props.get_mut(target_id) {
+                if let Some(target_id) = grid.item_at(target)
+                    && let Ok((mut capacity, _)) = entity_props.get_mut(target_id) {
                         action_metadata.put(key::TARGET_ENTITY, target_id)?;
                         action_metadata.put(key::OLD_TARGET_CAPACITY, *capacity)?;
                         if *capacity_change > 0 {
@@ -158,12 +158,11 @@ impl ActionEffect {
                             *capacity = capacity.saturating_sub((-capacity_change) as u32);
                         }
                     }
-                }
                 action_metadata
             },
             ActionEffect::ModifyMovement(movement_change) => {
-                if let Some(target_id) = grid.item_at(target) {
-                    if let Ok((_, mut movement_speed)) = entity_props.get_mut(target_id) {
+                if let Some(target_id) = grid.item_at(target)
+                    && let Ok((_, mut movement_speed)) = entity_props.get_mut(target_id) {
                         action_metadata.put(key::TARGET_ENTITY, target_id)?;
                         action_metadata.put(key::OLD_TARGET_MOVEMENT, *movement_speed)?;
                         if *movement_change > 0 {
@@ -174,7 +173,6 @@ impl ActionEffect {
                                 movement_speed.saturating_sub((-movement_change) as u32);
                         }
                     }
-                }
                 action_metadata
             },
             ActionEffect::Heal(_healing) => todo!("Healing not implemented yet"),

@@ -72,12 +72,11 @@ impl AnimationPlayer {
     }
 
     fn update_load_state(ap: &mut Mut<AnimationPlayer>, ast_animation: &Assets<CharmiAnimation>) {
-        if let Some(handle) = ap.animation.as_ref() {
-            if let Some(loaded_animation) = ast_animation.get(handle) {
+        if let Some(handle) = ap.animation.as_ref()
+            && let Some(loaded_animation) = ast_animation.get(handle) {
                 ap.duration = loaded_animation.duration();
                 ap.load_state = AnimationLoadingState::Loaded;
             }
-        }
     }
 
     fn is_loaded(&self) -> bool {
