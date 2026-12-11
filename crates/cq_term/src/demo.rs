@@ -263,19 +263,29 @@ fn demo_startup(
 
     // TODO Add these to base.bam.txt?
     commands.spawn(KeepLoaded(
-        asset_server.load::<AssetLibrary>("nightfall/lvl1.cards.json").untyped(),
+        asset_server
+            .load::<AssetLibrary>("nightfall/lvl1.cards.json")
+            .untyped(),
     ));
     commands.spawn(KeepLoaded(
-        asset_server.load::<AssetLibrary>("nightfall/lvl2.cards.json").untyped(),
+        asset_server
+            .load::<AssetLibrary>("nightfall/lvl2.cards.json")
+            .untyped(),
     ));
     commands.spawn(KeepLoaded(
-        asset_server.load::<AssetLibrary>("nightfall/lvl3.cards.json").untyped(),
+        asset_server
+            .load::<AssetLibrary>("nightfall/lvl3.cards.json")
+            .untyped(),
     ));
     commands.spawn(KeepLoaded(
-        asset_server.load::<AssetLibrary>("nightfall/lvl4.cards.json").untyped(),
+        asset_server
+            .load::<AssetLibrary>("nightfall/lvl4.cards.json")
+            .untyped(),
     ));
     commands.spawn(KeepLoaded(
-        asset_server.load::<AssetLibrary>("nightfall/enemies.cards.json").untyped(),
+        asset_server
+            .load::<AssetLibrary>("nightfall/enemies.cards.json")
+            .untyped(),
     ));
 
     // Add demo cards
@@ -423,10 +433,10 @@ fn demo_startup(
                     StyleTty(taffy::style::Style {
                         size: Size {
                             width: Dimension::Auto,
-                            height: length(2.0),
+                            height: length(2.0_f32),
                         },
                         padding: Rect {
-                            bottom: length(1.0),
+                            bottom: length(1.0_f32),
                             ..TaffyZero::ZERO
                         },
                         flex_direction: FlexDirection::Row,
@@ -440,7 +450,7 @@ fn demo_startup(
                             Name::new("Demo shader"),
                             StyleTty(taffy::style::Style {
                                 size: Size {
-                                    width: length(256.0),
+                                    width: length(256.0_f32),
                                     height: length(res_use_demo_shader.0 as f32),
                                 },
                                 flex_grow: 1.0,
@@ -455,11 +465,11 @@ fn demo_startup(
                             ForPlayer(player),
                             StyleTty(taffy::style::Style {
                                 size: Size {
-                                    width: length(12.0),
-                                    height: length(1.0),
+                                    width: length(12.0_f32),
+                                    height: length(1.0_f32),
                                 },
                                 padding: Rect {
-                                    bottom: length(1.0),
+                                    bottom: length(1.0_f32),
                                     ..TaffyZero::ZERO
                                 },
                                 flex_direction: FlexDirection::Row,
@@ -475,11 +485,11 @@ fn demo_startup(
                             ForPlayer(player),
                             StyleTty(taffy::style::Style {
                                 size: Size {
-                                    width: length(10.0),
-                                    height: length(1.0),
+                                    width: length(10.0_f32),
+                                    height: length(1.0_f32),
                                 },
                                 padding: Rect {
-                                    bottom: length(1.0),
+                                    bottom: length(1.0_f32),
                                     ..TaffyZero::ZERO
                                 },
                                 flex_direction: FlexDirection::Row,
@@ -526,11 +536,11 @@ fn demo_startup(
                         flex_shrink: 0.0,
                         display: taffy::style::Display::Grid,
                         grid_template_columns: vec![
-                            length(14.0),
-                            minmax(length(10.0), fr(1.0)),
-                            fr(0.0000001),
+                            length(14.0_f32),
+                            minmax(length(10.0_f32), fr(1.0_f32)),
+                            fr(0.0000001_f32),
                         ],
-                        grid_template_rows: vec![fr(1.0), fr(0.000001)],
+                        grid_template_rows: vec![fr(1.0_f32), fr(0.000001_f32)],
                         ..default()
                     }),
                     Name::new("Network Map Content Pane"),
@@ -578,14 +588,14 @@ fn demo_startup(
                                     height: length(board_size.y),
                                 },
                                 grid_template_columns: vec![
-                                    fr(1.0),
-                                    minmax(length(0.0), max_content()),
-                                    fr(1.0),
+                                    fr(1.0_f32),
+                                    minmax(length(0.0_f32), max_content()),
+                                    fr(1.0_f32),
                                 ],
                                 grid_template_rows: vec![
-                                    fr(1.0),
-                                    minmax(length(0.0), max_content()),
-                                    fr(1.0),
+                                    fr(1.0_f32),
+                                    minmax(length(0.0_f32), max_content()),
+                                    fr(1.0_f32),
                                 ],
                                 ..default()
                             }),
@@ -614,11 +624,11 @@ fn demo_startup(
                             grid_column: line(2),
                             grid_template_rows: vec![repeat(
                                 GridTrackRepetition::AutoFill,
-                                vec![length(1.0)],
+                                vec![length(1.0_f32)],
                             )],
                             grid_template_columns: vec![repeat(
                                 GridTrackRepetition::AutoFill,
-                                vec![length(1.0)],
+                                vec![length(1.0_f32)],
                             )],
                             ..default()
                         }),
@@ -649,7 +659,7 @@ pub fn build_popup_menu(
                 flex_grow: 0.0,
                 grid_row: line(2),
                 grid_column: line(2),
-                padding: length(1.0),
+                padding: length(1.0_f32),
                 flex_direction: FlexDirection::Column,
                 ..default()
             }),
@@ -660,12 +670,12 @@ pub fn build_popup_menu(
             popup_menu.spawn((
                 StyleTty(taffy::prelude::Style {
                     max_size: Size {
-                        width: length(40.0),
-                        height: length(8.0),
+                        width: length(40.0_f32),
+                        height: length(8.0_f32),
                     },
                     size: Size {
-                        width: length(0.0),
-                        height: length(0.0),
+                        width: length(0.0_f32),
+                        height: length(0.0_f32),
                     },
                     ..default()
                 }),
@@ -677,8 +687,8 @@ pub fn build_popup_menu(
             popup_menu.spawn((
                 StyleTty(taffy::prelude::Style {
                     max_size: Size {
-                        width: length(40.0),
-                        height: length(4.0),
+                        width: length(40.0_f32),
+                        height: length(4.0_f32),
                     },
                     size: zero(),
                     ..default()
@@ -694,8 +704,8 @@ pub fn build_popup_menu(
             popup_menu.spawn((
                 StyleTty(taffy::prelude::Style {
                     max_size: Size {
-                        width: length(40.0),
-                        height: length(4.0),
+                        width: length(40.0_f32),
+                        height: length(4.0_f32),
                     },
                     size: zero(),
                     ..default()
@@ -711,8 +721,8 @@ pub fn build_popup_menu(
             popup_menu.spawn((
                 StyleTty(taffy::prelude::Style {
                     max_size: Size {
-                        width: length(40.0),
-                        height: length(4.0),
+                        width: length(40.0_f32),
+                        height: length(4.0_f32),
                     },
                     size: zero(),
                     ..default()
@@ -729,8 +739,8 @@ pub fn build_popup_menu(
                 .spawn((
                     StyleTty(taffy::prelude::Style {
                         max_size: Size {
-                            width: length(40.0),
-                            height: length(30.0), // Will need to implement scrolling
+                            width: length(40.0_f32),
+                            height: length(30.0_f32), // Will need to implement scrolling
                         },
                         flex_direction: FlexDirection::Column,
                         ..default()
@@ -746,7 +756,7 @@ pub fn build_popup_menu(
                         StyleTty(Style {
                             size: Size {
                                 width: auto(),
-                                height: length(1.0),
+                                height: length(1.0_f32),
                             },
                             flex_shrink: 0.0,
                             ..default()
@@ -770,10 +780,10 @@ pub fn build_popup_menu(
                             StyleTty(taffy::prelude::Style {
                                 display: Display::Grid,
                                 max_size: Size {
-                                    height: length(1.0),
+                                    height: length(1.0_f32),
                                     width: auto(),
                                 },
-                                grid_template_columns: vec![fr(1.0), fr(1.0)],
+                                grid_template_columns: vec![fr(1.0_f32), fr(1.0_f32)],
                                 ..default()
                             }),
                             Name::new("Shop button bar"),
@@ -800,10 +810,10 @@ pub fn build_popup_menu(
                         StyleTty(Style {
                             size: Size {
                                 width: auto(),
-                                height: length(1.0),
+                                height: length(1.0_f32),
                             },
                             margin: Rect {
-                                top: length(1.0),
+                                top: length(1.0_f32),
                                 ..zero()
                             },
                             flex_shrink: 0.0,
@@ -823,14 +833,14 @@ pub fn build_popup_menu(
                         StyleTty(Style {
                             size: Size {
                                 width: auto(),
-                                height: length(2.0),
+                                height: length(2.0_f32),
                             },
                             margin: Rect {
-                                top: length(1.0),
+                                top: length(1.0_f32),
                                 ..zero()
                             },
                             padding: Rect {
-                                top: length(1.0),
+                                top: length(1.0_f32),
                                 ..zero()
                             },
                             ..default()
@@ -845,10 +855,10 @@ pub fn build_popup_menu(
                         StyleTty(Style {
                             size: Size {
                                 width: auto(),
-                                height: length(3.0),
+                                height: length(3.0_f32),
                             },
                             margin: Rect {
-                                top: length(1.0),
+                                top: length(1.0_f32),
                                 ..zero()
                             },
                             flex_shrink: 0.0,

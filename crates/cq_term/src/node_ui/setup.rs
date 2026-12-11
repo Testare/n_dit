@@ -246,7 +246,7 @@ pub fn create_node_ui(
                                             height: Dimension::Auto,
                                         },
                                         max_size: Size {
-                                            width: length(60.0),
+                                            width: length(60.0_f32),
                                             height: Dimension::Auto,
                                         },
                                         flex_grow: 1.0,
@@ -269,7 +269,7 @@ pub fn create_node_ui(
                                     title_bar_right.spawn((
                                         StyleTty(taffy::prelude::Style {
                                             size: Size {
-                                                width: length(1.0),
+                                                width: length(1.0_f32),
                                                 height: Dimension::Auto,
                                             },
                                             min_size: Size { ..TaffyZero::ZERO },
@@ -301,7 +301,7 @@ pub fn create_node_ui(
 
                                     title_bar_right.spawn((StyleTty(taffy::prelude::Style {
                                         size: Size {
-                                            width: length(1.0),
+                                            width: length(1.0_f32),
                                             height: Dimension::Auto,
                                         },
                                         flex_grow: 0.0,
@@ -319,7 +319,7 @@ pub fn create_node_ui(
 
                                     title_bar_right.spawn((StyleTty(taffy::prelude::Style {
                                         size: Size {
-                                            width: length(1.0),
+                                            width: length(1.0_f32),
                                             height: Dimension::Auto,
                                         },
                                         flex_grow: 0.0,
@@ -337,7 +337,7 @@ pub fn create_node_ui(
 
                                     title_bar_right.spawn((StyleTty(taffy::prelude::Style {
                                         size: Size {
-                                            width: length(1.0),
+                                            width: length(1.0_f32),
                                             height: Dimension::Auto,
                                         },
                                         flex_grow: 0.0,
@@ -366,7 +366,7 @@ pub fn create_node_ui(
                         StyleTty(taffy::prelude::Style {
                             size: Size {
                                 width: Dimension::Auto,
-                                height: length(2.0),
+                                height: length(2.0_f32),
                             },
                             flex_shrink: 0.0,
                             flex_grow: 0.0,
@@ -392,7 +392,7 @@ pub fn create_node_ui(
                             .spawn((
                                 StyleTty(taffy::prelude::Style {
                                     size: Size {
-                                        width: length(14.),
+                                        width: length(14_f32),
                                         height: Dimension::Auto,
                                     },
                                     flex_direction: FlexDirection::Column,
@@ -438,7 +438,7 @@ pub fn create_node_ui(
                                         TerminalRendering::default(),
                                         StyleTty(taffy::prelude::Style {
                                             flex_grow: 0.0,
-                                            padding: length(1.0),
+                                            padding: length(1.0_f32),
                                             flex_direction: FlexDirection::Column,
                                             ..default()
                                         }),
@@ -447,12 +447,12 @@ pub fn create_node_ui(
                                         popup_menu.spawn((
                                             StyleTty(taffy::prelude::Style {
                                                 max_size: Size {
-                                                    width: length(40.0),
-                                                    height: length(2.0),
+                                                    width: length(40.0_f32),
+                                                    height: length(2.0_f32),
                                                 },
                                                 size: Size {
-                                                    width: length(40.0),
-                                                    height: length(2.0),
+                                                    width: length(40.0_f32),
+                                                    height: length(2.0_f32),
                                                 },
                                                 ..default()
                                             }),
@@ -482,8 +482,8 @@ pub fn create_node_ui(
                                             OptionsMenu,
                                             StyleTty(taffy::prelude::Style {
                                                 size: Size {
-                                                    width: length(13.0),
-                                                    height: length(2.0),
+                                                    width: length(13.0_f32),
+                                                    height: length(2.0_f32),
                                                 },
                                                 ..default()
                                             }),
@@ -535,10 +535,10 @@ fn right_dialog_pane(
             flex_direction: FlexDirection::Column,
             flex_shrink: 1.0,
             padding: Rect {
-                left: length(1.0),
-                right: length(0.0),
-                top: length(0.0),
-                bottom: length(0.0),
+                left: length(1.0_f32),
+                right: length(0.0_f32),
+                top: length(0.0_f32),
+                bottom: length(0.0_f32),
             },
             ..default()
         }),
@@ -549,7 +549,7 @@ fn right_dialog_pane(
                 TerminalRendering::default(),
                 StyleTty(taffy::prelude::Style {
                     flex_direction: FlexDirection::Column,
-                    padding: length(1.0),
+                    padding: length(1.0_f32),
                     ..default()
                 }),
                 children![
@@ -557,12 +557,12 @@ fn right_dialog_pane(
                         DialogLineUi::default(),
                         StyleTty(taffy::prelude::Style {
                             max_size: Size {
-                                width: length(40.0),
-                                height: length(8.0),
+                                width: length(40.0_f32),
+                                height: length(8.0_f32),
                             },
                             size: Size {
-                                width: length(0.0),
-                                height: length(0.0)
+                                width: length(0.0_f32),
+                                height: length(0.0_f32)
                             },
                             ..default()
                         }),
@@ -574,8 +574,8 @@ fn right_dialog_pane(
                         DialogOptionUi(0),
                         StyleTty(taffy::prelude::Style {
                             max_size: Size {
-                                width: length(40.0),
-                                height: length(4.0),
+                                width: length(40.0_f32),
+                                height: length(4.0_f32),
                             },
                             size: zero(),
                             ..default()
@@ -591,8 +591,8 @@ fn right_dialog_pane(
                         DialogOptionUi(1),
                         StyleTty(taffy::prelude::Style {
                             max_size: Size {
-                                width: length(40.0),
-                                height: length(4.0),
+                                width: length(40.0_f32),
+                                height: length(4.0_f32),
                             },
                             size: zero(),
                             ..default()
@@ -608,8 +608,8 @@ fn right_dialog_pane(
                         DialogOptionUi(2),
                         StyleTty(taffy::prelude::Style {
                             max_size: Size {
-                                width: length(40.0),
-                                height: length(4.0),
+                                width: length(40.0_f32),
+                                height: length(4.0_f32),
                             },
                             size: zero(),
                             ..default()

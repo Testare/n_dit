@@ -87,7 +87,6 @@ impl AssetLoader for ActionAssetLoader {
         let mut bytes = vec![];
         reader.read_to_end(&mut bytes).await?;
         let asset_map: HashMap<String, ActionAssetDef> = serde_json::from_slice(&bytes[..])?;
-        let mut count = 0;
         for (id, def) in asset_map.into_iter() {
             let ActionAssetDef {
                 effects,
@@ -113,9 +112,8 @@ impl AssetLoader for ActionAssetLoader {
             } else {
                 load_context.labeled_asset_scope(id, |_| Ok::<_, std::convert::Infallible>(def));
             }
-            count += 1;
         }
-        Ok(AssetLibrary{count})
+        Ok(AssetLibrary {})
     }
 
     fn extensions(&self) -> &[&str] {
@@ -126,10 +124,8 @@ impl AssetLoader for ActionAssetLoader {
 #[derive(Default, TypePath)]
 pub struct CardAssetLoader;
 
-#[derive(Asset,TypePath)]
-pub struct AssetLibrary {
-    count: usize
-}
+#[derive(Asset, TypePath, Debug)]
+pub struct AssetLibrary {}
 
 impl AssetLoader for CardAssetLoader {
     type Asset = AssetLibrary;
@@ -145,11 +141,8 @@ impl AssetLoader for CardAssetLoader {
         let mut bytes = vec![];
         reader.read_to_end(&mut bytes).await?;
         let asset_map: HashMap<String, CardAssetDef> = serde_json::from_slice(&bytes[..])?;
-        let mut count = 0;
         for (id, def) in asset_map.into_iter() {
-
             load_context.labeled_asset_scope(id.clone(), |lc| {
-
                 let mut actions = Vec::new();
                 for action_path in def.actions.into_iter() {
                     actions.push(lc.load(action_path.to_string()));
@@ -166,10 +159,9 @@ impl AssetLoader for CardAssetLoader {
                     tags: def.tags,
                 })
             });
-            count += 1;
         }
 
-        Ok(AssetLibrary { count })
+        Ok(AssetLibrary {})
     }
 
     fn extensions(&self) -> &[&str] {

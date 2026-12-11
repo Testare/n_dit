@@ -110,7 +110,7 @@ pub fn opsys_nodeui_move_cursor(
         With<Player>,
     >,
     nodes: Query<(&EntityGrid,), With<Node>>,
-    tutorial_names: Query<&Name>,
+    _tutorial_names: Query<&Name>,
 ) -> OpImplResult {
     if let NodeUiOp::MoveNodeCursor(compass_or_point) = op {
         let (InNode(node), mut cursor, mut cursor_is_hidden, in_tutorial) =

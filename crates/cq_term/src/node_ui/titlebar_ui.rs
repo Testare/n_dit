@@ -37,14 +37,14 @@ impl NodeUi for TitleBarUi {
         StyleTty(Style {
             size: Size {
                 width: Dimension::Auto,
-                height: length(2.),
+                height: length(2_f32),
             },
             padding: Rect {
-                bottom: length(1.0),
+                bottom: length(1.0_f32),
                 ..TaffyZero::ZERO
             },
             max_size: Size {
-                width: length(100.0),
+                width: length(100.0_f32),
                 height: Dimension::Auto,
             },
             flex_shrink: 0.0,

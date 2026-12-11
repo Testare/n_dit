@@ -1,7 +1,7 @@
 use bevy::asset::io::embedded::GetAssetServer;
 use bevy::render::render_resource::AsBindGroup;
 use bevy::shader::ShaderRef;
-use charmi::{MaterialCh, MaterialChPlugin};
+use charmi::MaterialCh;
 use game_core::op::tutorial::{InTutorial, TutorialId, TutorialIndication, TutorialIndicatorName};
 use game_core::player::ForPlayer;
 

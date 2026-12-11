@@ -92,15 +92,15 @@ impl ButtonUiBundle {
             style_tty: StyleTty(taffy::prelude::Style {
                 size: Size {
                     width: length(text.borrow().len() as f32 + 2.0),
-                    height: length(1.0),
+                    height: length(1.0_f32),
                 },
                 max_size: Size {
                     width: length(text.borrow().len() as f32 + 2.0),
-                    height: length(1.0),
+                    height: length(1.0_f32),
                 },
                 min_size: Size {
-                    width: length(3.0),
-                    height: length(1.0),
+                    width: length(3.0_f32),
+                    height: length(1.0_f32),
                 },
                 flex_grow: 0.0,
                 flex_shrink: 1.0,

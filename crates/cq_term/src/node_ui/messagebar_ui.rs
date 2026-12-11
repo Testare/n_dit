@@ -94,7 +94,7 @@ impl NodeUi for MessageBarUi {
         StyleTty(Style {
             size: Size {
                 width: Dimension::Auto,
-                height: length(1.),
+                height: length(1_f32),
             },
             flex_shrink: 0.0,
             ..default()

@@ -16,7 +16,7 @@ pub use card_action::{
     Action, ActionEffect, ActionRange, ActionTarget, Actions, Prereqs, Prerequisite, RangeShape,
     key,
 };
-pub use card_as_asset::{CardDefinition, AssetLibrary, NO_OP_ACTION_ID};
+pub use card_as_asset::{AssetLibrary, CardDefinition, NO_OP_ACTION_ID};
 use serde::{Deserialize, Serialize};
 
 // TODO better key architecture

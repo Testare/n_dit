@@ -133,7 +133,7 @@ pub fn sys_update_context_action_panel(
                                     ContextActionDelegate::new(board_piece_id),
                                     ContextActionsInteraction::SingleActionOnly,
                                 ));
-                                height += 1.0;
+                                height += 1.0_f32;
                             }
                         }
                     });

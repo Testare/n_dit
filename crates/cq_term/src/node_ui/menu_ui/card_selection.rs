@@ -437,7 +437,7 @@ impl NodeUi for MenuUiCardSelection {
             display: Display::Flex,
             min_size: Size {
                 width: Dimension::Auto,
-                height: length(0.0),
+                height: length(0.0_f32),
             },
             flex_grow: 1.0,
             ..default()

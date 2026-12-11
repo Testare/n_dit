@@ -102,7 +102,7 @@ impl NodeUi for GridUi {
                 height: length((node_q.grid.height() * 2 + 1) as f32),
             },
             border: Rect {
-                left: length(1.0),
+                left: length(1.0_f32),
                 ..TaffyZero::ZERO
             },
             flex_grow: 1.0,

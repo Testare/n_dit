@@ -61,12 +61,12 @@ pub fn sys_startup_create_main_ui(
             MainUi::default(),
             StyleTty(Style {
                 size: Size {
-                    width: percent(1.),
-                    height: percent(1.),
+                    width: percent(1_f32),
+                    height: percent(1_f32),
                 },
                 display: Display::Grid,
-                grid_template_rows: vec![percent(1.)],
-                grid_template_columns: vec![percent(1.)],
+                grid_template_rows: vec![percent(1_f32)],
+                grid_template_columns: vec![percent(1_f32)],
                 ..default()
             }),
             Name::new("Main Ui"),

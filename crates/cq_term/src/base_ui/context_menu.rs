@@ -158,8 +158,8 @@ impl ContextMenuPane {
                     grid_row: line(1),
                     grid_column: line(1),
                     display: Display::Grid,
-                    grid_template_rows: vec![length(4.0), length(2.0)],
-                    grid_template_columns: vec![length(10.0), length(22.0)],
+                    grid_template_rows: vec![length(4.0_f32), length(2.0_f32)],
+                    grid_template_columns: vec![length(10.0_f32), length(22.0_f32)],
                     ..default()
                 }),
             ))
@@ -170,8 +170,8 @@ impl ContextMenuPane {
                         display: Display::Grid,
                         grid_row: line(2),
                         grid_column: line(2),
-                        grid_auto_rows: vec![length(1.0)],
-                        grid_template_columns: vec![length(1.), fr(1.), length(1.)],
+                        grid_auto_rows: vec![length(1.0_f32)],
+                        grid_template_columns: vec![length(1_f32), fr(1_f32), length(1_f32)],
                         ..default()
                     }),
                     TerminalRendering::default(),
@@ -502,7 +502,7 @@ fn sys_display_context_menu(
                         StyleTty(Style {
                             max_size: Size {
                                 width: auto(),
-                                height: length(1.),
+                                height: length(1_f32),
                             },
                             grid_row: line(row),
                             grid_column: line(2),
