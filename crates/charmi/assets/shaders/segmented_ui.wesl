@@ -1,4 +1,4 @@
-import charmi::wesl::charmi::{
+import charmi::core::{
     view,
     view_transform,
     transform,
@@ -6,7 +6,7 @@ import charmi::wesl::charmi::{
     view_pos,
     TransformCh,
 };
-import charmi::wesl::box::{
+import charmi::box::{
     LINES,
     NORTH,
     EAST,

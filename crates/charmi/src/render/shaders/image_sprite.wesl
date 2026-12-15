@@ -1,5 +1,5 @@
-import charmi::wesl::charmi::{view, CharmiCell};
-import charmi::wesl::charmi;
+import charmi::core::{view, CharmiCell};
+import charmi::core as charmi;
 
 @group(2) @binding(0) var<storage> sprite: charmi::CharmiImage;
 

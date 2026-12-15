@@ -1,4 +1,4 @@
-import charmi::wesl::charmi::{
+import charmi::core::{
     TRUE_COLOR,
     globals,
     sprite_pos,
