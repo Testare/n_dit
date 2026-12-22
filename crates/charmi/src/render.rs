@@ -5,6 +5,7 @@ pub mod pipeline;
 pub mod shaders;
 pub mod transform;
 pub mod view;
+pub mod core_ch;
 
 use std::fmt::Debug;
 
@@ -12,6 +13,7 @@ use bevy::app::{App, Plugin, TerminalCtrlCHandlerPlugin};
 use bevy::asset::AssetPlugin;
 use bevy::camera::CameraPlugin;
 use bevy::diagnostic::FrameCountPlugin;
+use bevy::ecs::component::Component;
 use bevy::material::descriptor::BindGroupLayoutDescriptor;
 use bevy::mesh::MeshPlugin;
 use bevy::prelude::{ImagePlugin, Resource};
@@ -63,6 +65,7 @@ impl Plugin for CharmiRenderPlugin {
             self::image_sprite::ImageSpritePlugin,
             self::transform::CharmiTransformPlugin,
             self::pipeline::CharmiRenderPipelinePlugin,
+            self::core_ch::CoreChPlugin,
         ));
         shaders::load_shaders(app);
     }
@@ -83,4 +86,16 @@ pub struct CharmiBindGroupLayouts {
     pub view_layout: BindGroupLayoutDescriptor,
     pub sprite_layout: BindGroupLayoutDescriptor,
     pub image_sprite_layout: BindGroupLayoutDescriptor,
+}
+
+#[derive(Debug, Component)]
+pub enum VisibilityCh {
+    Inherited,
+    Hidden,
+    Visible,
+}
+
+#[derive(Debug, Component)]
+pub struct InheritedVisibilityCh {
+    visible: bool
 }

@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::fmt::Debug;
 
 use bevy::asset::UntypedAssetId;
+use bevy::ecs::schedule::{ScheduleBuildSettings, ScheduleLabel};
 use bevy::material::descriptor::BindGroupLayoutDescriptor;
 use bevy::prelude::*;
 use bevy::render::globals::{GlobalsBuffer, GlobalsUniform};
@@ -46,7 +47,6 @@ impl Plugin for CharmiRenderPipelinePlugin {
                     rsys_sort_charmi_phase.in_set(RenderSystems::PhaseSort),
                 ),
             )
-            // TODO Create CoreCharmi schedule?
             .add_systems(
                 RenderGraph,
                 (
@@ -57,7 +57,9 @@ impl Plugin for CharmiRenderPipelinePlugin {
     }
 }
 
-#[allow(unused_variables, reason = "better default names when implemented")]
+
+
+#[allow(unused_variables, reason = "provides better default names when implemented")]
 pub trait CharmiFunction: Send + Sync {
     fn draw(
         &self,

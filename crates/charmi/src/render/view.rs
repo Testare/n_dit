@@ -29,14 +29,18 @@ impl Plugin for ViewPlugin {
     fn finish(&self, app: &mut App) {
         let render_app = app.sub_app_mut(RenderApp);
         render_app
+            .init_resource::<SortedViewChs>()
             .add_systems(
                 RenderStartup,
                 rsys_init_view_clear_pipeline.after(rsys_init_charmi_bind_group_layouts),
             )
             .add_systems(
                 Render,
-                rsys_prepare_view_bind_groups.in_set(RenderSystems::PrepareBindGroups),
-            )
+
+                (
+                    rsys_sort_views.in_set(RenderSystems::CreateViews),
+                    rsys_prepare_view_bind_groups.in_set(RenderSystems::PrepareBindGroups)
+                ),)
             .add_systems(ExtractSchedule, rsys_on_view_changed);
     }
 }
@@ -46,6 +50,9 @@ impl Plugin for ViewPlugin {
 /// component or something like that
 #[derive(Component, Debug)]
 pub struct MainView;
+
+#[derive(Resource, Clone, Debug, Default, Deref, DerefMut)]
+pub struct SortedViewChs(pub Vec<Entity>);
 
 /// Represents a Charmi "view"
 #[derive(Clone, Component, Debug, ExtractComponent)]
@@ -127,6 +134,14 @@ fn rsys_on_view_changed(
     for id in eq_changed_views.iter() {
         commands.entity(id).remove::<ViewChBindGroup>();
     }
+}
+
+fn rsys_sort_views(mut res_sorted_views: ResMut<SortedViewChs>, q_views: Query<(Entity, &ViewCh)>) {
+    // TODO Run conditions or other optimizations
+    **res_sorted_views = q_views.iter()
+        .sort_by_key::<(Entity, &ViewCh), _>(|(_, view)|view.order())
+        .map(|(entity, _)| entity)
+        .collect();
 }
 
 fn rsys_prepare_view_bind_groups(
