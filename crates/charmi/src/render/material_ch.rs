@@ -62,7 +62,7 @@ impl<M: MaterialCh> Plugin for MaterialChPlugin<M> {
     }
 }
 
-#[derive(Resource)]
+#[derive(Resource, Debug)]
 pub struct MaterialChPipeline<M: MaterialCh> {
     pub material_layout: BindGroupLayoutDescriptor,
     pub pipeline: CachedComputePipelineId,

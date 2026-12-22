@@ -1,10 +1,10 @@
 use bevy::{
     app::App,
     asset::{
-        embedded_asset, embedded_path, io::embedded::GetAssetServer as _, load_embedded_asset,
-        load_internal_asset, uuid_handle, AssetPath, AssetServer, Handle,
+        embedded_asset, embedded_path, io::embedded::GetAssetServer as _,
+        load_internal_asset, uuid_handle, AssetPath, Handle,
     },
-    shader::{load_shader_library, Shader},
+    shader::Shader,
 };
 
 pub const CHARMI_IMAGE_SPRITE_OPAQUE_SHADER_HANDLE: Handle<Shader> =

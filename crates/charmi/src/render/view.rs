@@ -19,6 +19,7 @@ use crate::{
     TransformCh, TransformChUniforms,
 };
 
+#[derive(Debug)]
 pub struct ViewPlugin;
 
 impl Plugin for ViewPlugin {
@@ -123,7 +124,7 @@ impl ViewCh {
     }
 }
 
-#[derive(Clone, Component, ExtractComponent, Deref)]
+#[derive(Clone, Component, Debug, ExtractComponent, Deref)]
 #[extract_app(RenderApp)]
 pub struct ViewChBindGroup(pub BindGroup);
 
@@ -185,7 +186,7 @@ fn rsys_prepare_view_bind_groups(
     }
 }
 
-#[derive(Resource)]
+#[derive(Resource, Debug)]
 pub struct ViewClearPipeline {
     pub pipeline: CachedComputePipelineId,
 }

@@ -2118,7 +2118,6 @@ dependencies = [
  "bevy",
  "charmi_core",
  "charmi_macro",
- "clap",
  "crossterm",
  "log",
  "serde",

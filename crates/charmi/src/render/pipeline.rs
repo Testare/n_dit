@@ -10,7 +10,7 @@ use bevy::render::render_resource::{
     AsBindGroup, BindGroupEntries, BindGroupLayoutEntries, ComputePass, ComputePassDescriptor,
     PipelineCache, ShaderStages,
 };
-use bevy::render::renderer::{FlushCommands, RenderContext, RenderDevice, ViewQuery};
+use bevy::render::renderer::{RenderContext, RenderDevice, ViewQuery};
 use bevy::render::{Render, RenderApp, RenderStartup, RenderSystems};
 use bevy::utils::define_atomic_id;
 
@@ -19,6 +19,7 @@ use crate::{
     CharmiBindGroupLayouts, CharmiGlobalsBindGroup, CharmiImage, CharmiImageSpriteBuffer, CoreCharmi, CoreCharmiSystems, TransformCh, TransformChOffset, TransformChUniforms, ViewCh, ViewChBindGroup,
 };
 
+#[derive(Debug, Default)]
 pub struct CharmiRenderPipelinePlugin;
 impl Plugin for CharmiRenderPipelinePlugin {
     fn build(&self, app: &mut App) {

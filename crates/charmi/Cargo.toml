@@ -18,10 +18,6 @@ workspace-hack.workspace = true
 [dev-dependencies]
 test-log = "0.2.17"
 
-[dependencies.clap]
-version = "4.5.23"
-features = ["derive"]
-
 [[example]]
 name = "demo"
 path = "examples/charmi_gpu_demo.rs"

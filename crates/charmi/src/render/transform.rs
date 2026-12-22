@@ -5,6 +5,7 @@ use bevy::render::render_resource::{BufferUsages, DynamicUniformBuffer, ShaderTy
 use bevy::render::renderer::{RenderDevice, RenderQueue};
 use bevy::render::{Render, RenderApp, RenderSystems};
 
+#[derive(Debug)]
 pub struct CharmiTransformPlugin;
 
 impl Plugin for CharmiTransformPlugin {
@@ -39,6 +40,15 @@ pub struct TransformChUniforms {
     uniforms: DynamicUniformBuffer<TransformCh>,
     last_offset: u32,
     buffer_recreated: bool,
+}
+
+impl std::fmt::Debug for TransformChUniforms {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TransformChUniforms")
+            .field("uniforms", &self.uniforms.get_label())
+            .field("last_offset", &self.last_offset)
+            .field("buffer_recreated", &self.buffer_recreated).finish()
+    }
 }
 
 impl TransformChUniforms {
