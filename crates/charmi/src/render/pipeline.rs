@@ -2,7 +2,6 @@ use std::collections::HashMap;
 use std::fmt::Debug;
 
 use bevy::asset::UntypedAssetId;
-use bevy::ecs::schedule::{ScheduleBuildSettings, ScheduleLabel};
 use bevy::material::descriptor::BindGroupLayoutDescriptor;
 use bevy::prelude::*;
 use bevy::render::globals::{GlobalsBuffer, GlobalsUniform};
@@ -11,14 +10,14 @@ use bevy::render::render_resource::{
     AsBindGroup, BindGroupEntries, BindGroupLayoutEntries, ComputePass, ComputePassDescriptor,
     PipelineCache, ShaderStages,
 };
-use bevy::render::renderer::{FlushCommands, RenderContext, RenderDevice, RenderGraphSystems};
+use bevy::render::renderer::{FlushCommands, RenderContext, RenderDevice};
 use bevy::render::{Render, RenderApp, RenderStartup, RenderSystems};
 use bevy::utils::define_atomic_id;
 
 use super::ViewClearPipeline;
+use crate::core_ch::CurrentViewCh;
 use crate::{
-    CharmiBindGroupLayouts, CharmiGlobalsBindGroup, CharmiImage, CharmiImageSpriteBuffer,
-    TransformCh, TransformChOffset, TransformChUniforms, ViewCh, ViewChBindGroup,
+    CharmiBindGroupLayouts, CharmiGlobalsBindGroup, CharmiImage, CharmiImageSpriteBuffer, CoreCharmi, CoreCharmiSystems, TransformCh, TransformChOffset, TransformChUniforms, ViewCh, ViewChBindGroup,
 };
 
 pub struct CharmiRenderPipelinePlugin;
@@ -48,10 +47,9 @@ impl Plugin for CharmiRenderPipelinePlugin {
                 ),
             )
             .add_systems(
-                RenderGraph,
+                CoreCharmi,
                 (
-                    rsys_main_pass_ch.in_set(RenderGraphSystems::Render),
-                    (|mut flush: FlushCommands| flush.flush()).in_set(RenderGraphSystems::Submit),
+                    rsys_main_pass_ch.in_set(CoreCharmiSystems::MainPass),
                 ),
             );
     }
@@ -104,63 +102,62 @@ pub struct CharmiPhaseItem {
     pub id: Entity,
 }
 
-// TODO Investigate replacing this with a ViewQuery
 fn rsys_main_pass_ch(
+    res_current_view: Res<CurrentViewCh>,
     world: &World,
-    views: Query<(Entity, &ViewCh, &ViewChBindGroup, &CharmiPhase)>,
+    views: Query<(&ViewCh, &ViewChBindGroup, &CharmiPhase, Option<&TransformChOffset>)>,
     mut render_context: RenderContext,
-) {
+) -> Result {
     let globals_bind_group = world.resource::<CharmiGlobalsBindGroup>();
     let charmi_functions = world.resource::<CharmiFunctions>();
     let pipeline_cache = world.resource::<PipelineCache>();
     let view_clear_pipeline = world.resource::<ViewClearPipeline>();
     // TODO sort with view
-    for (view_id, view, view_bind_group, charmi_phase) in views.iter() {
-        let view_offset = world
-            .get::<TransformChOffset>(view_id)
+    let (view, view_bind_group, charmi_phase, transform_ch_offset) = views.get(**res_current_view)?;
+    let view_offset = transform_ch_offset
+        .map(|o| **o)
+        .unwrap_or(0);
+
+    if let Some(view_clear_pipeline) =
+        pipeline_cache.get_compute_pipeline(view_clear_pipeline.pipeline)
+    {
+        // TODO Possibly make view clear into its own phase/node
+        let mut clear_pass =
+            render_context
+                .command_encoder()
+                .begin_compute_pass(&ComputePassDescriptor {
+                    label: Some("Charmi clear pipeline compute pass"),
+                    ..default()
+                });
+
+        clear_pass.set_bind_group(0, &**view_bind_group, &[view_offset]);
+        clear_pass.set_pipeline(view_clear_pipeline);
+        clear_pass.dispatch_workgroups(view.buffer_len(), 1, 1);
+    }
+
+    for charmi_phase_item in charmi_phase.iter() {
+        let Some(function) = charmi_functions.get(&charmi_phase_item.function) else {
+            continue;
+        };
+        let mut pass =
+            render_context
+                .command_encoder()
+                .begin_compute_pass(&ComputePassDescriptor {
+                    label: Some("Charmi compute pass"),
+                    ..default()
+                });
+
+        let sprite_offset = world
+            .get::<TransformChOffset>(charmi_phase_item.id)
             .map(|o| **o)
             .unwrap_or(0);
-
-        if let Some(view_clear_pipeline) =
-            pipeline_cache.get_compute_pipeline(view_clear_pipeline.pipeline)
-        {
-            // TODO Possibly make view clear into its own phase/node
-            let mut clear_pass =
-                render_context
-                    .command_encoder()
-                    .begin_compute_pass(&ComputePassDescriptor {
-                        label: Some("Charmi compute pass"),
-                        ..default()
-                    });
-
-            clear_pass.set_bind_group(0, &**view_bind_group, &[view_offset]);
-            clear_pass.set_pipeline(view_clear_pipeline);
-            clear_pass.dispatch_workgroups(view.buffer_len(), 1, 1);
-        }
-
-        for charmi_phase_item in charmi_phase.iter() {
-            let Some(function) = charmi_functions.get(&charmi_phase_item.function) else {
-                continue;
-            };
-            let mut pass =
-                render_context
-                    .command_encoder()
-                    .begin_compute_pass(&ComputePassDescriptor {
-                        label: Some("Charmi compute pass"),
-                        ..default()
-                    });
-
-            let sprite_offset = world
-                .get::<TransformChOffset>(charmi_phase_item.id)
-                .map(|o| **o)
-                .unwrap_or(0);
-            pass.set_bind_group(0, &**view_bind_group, &[view_offset]);
-            pass.set_bind_group(1, &globals_bind_group.0, &[sprite_offset]);
-            if let Err(e) = function.draw(world, &mut pass, view_id, charmi_phase_item) {
-                log::error!("Charmi function error {e:?}");
-            }
+        pass.set_bind_group(0, &**view_bind_group, &[view_offset]);
+        pass.set_bind_group(1, &globals_bind_group.0, &[sprite_offset]);
+        if let Err(e) = function.draw(world, &mut pass, **res_current_view, charmi_phase_item) {
+            log::error!("Charmi function error {e:?}");
         }
     }
+    Ok(())
 }
 
 pub fn rsys_init_charmi_bind_group_layouts(

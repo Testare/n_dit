@@ -29,6 +29,7 @@ pub use self::pipeline::*;
 pub use self::shaders::*;
 pub use self::transform::*;
 pub use self::view::*;
+pub use self::core_ch::*;
 
 #[derive(Debug)]
 pub struct CharmiRenderPlugin;
@@ -62,10 +63,10 @@ impl Plugin for CharmiRenderPlugin {
         app.add_plugins((
             self::layer::RenderLayerPlugin,
             self::view::ViewPlugin,
+            self::core_ch::CoreChPlugin,
             self::image_sprite::ImageSpritePlugin,
             self::transform::CharmiTransformPlugin,
             self::pipeline::CharmiRenderPipelinePlugin,
-            self::core_ch::CoreChPlugin,
         ));
         shaders::load_shaders(app);
     }

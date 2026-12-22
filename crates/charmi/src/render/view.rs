@@ -137,7 +137,6 @@ fn rsys_on_view_changed(
 }
 
 fn rsys_sort_views(mut res_sorted_views: ResMut<SortedViewChs>, q_views: Query<(Entity, &ViewCh)>) {
-    // TODO Run conditions or other optimizations
     **res_sorted_views = q_views.iter()
         .sort_by_key::<(Entity, &ViewCh), _>(|(_, view)|view.order())
         .map(|(entity, _)| entity)

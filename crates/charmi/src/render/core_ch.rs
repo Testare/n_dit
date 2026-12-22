@@ -1,4 +1,4 @@
-use bevy::{ecs::schedule::{ScheduleBuildSettings, ScheduleLabel}, prelude::*, render::{RenderApp, renderer::RenderGraphSystems}};
+use bevy::{ecs::schedule::{ScheduleBuildSettings, ScheduleLabel}, prelude::*, render::{RenderApp, renderer::{FlushCommands, RenderGraphSystems}}};
 
 use crate::SortedViewChs;
 
@@ -13,7 +13,10 @@ impl Plugin for CoreChPlugin {
 
         render_app
             .add_schedule(CoreCharmi::base_schedule())
-            .add_systems(RenderGraph, rsys_camera_ch_driver.in_set(RenderGraphSystems::Render));
+            .add_systems(RenderGraph, (
+                    rsys_camera_ch_driver.in_set(RenderGraphSystems::Render), 
+                    (|mut flush: FlushCommands| flush.flush()).in_set(RenderGraphSystems::Submit)
+            ));
     }
 }
 
@@ -50,6 +53,7 @@ pub struct CurrentViewCh(pub Entity);
 
 fn rsys_camera_ch_driver(world: &mut World) {
     let Some(sorted_views) = world.get_resource::<SortedViewChs>() else {
+        log::error!("Charmi main pass unable to run - No SortedViewChs found");
         return;
     };
     for entity in sorted_views.0.clone().into_iter() {
