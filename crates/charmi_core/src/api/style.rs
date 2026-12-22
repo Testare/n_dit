@@ -27,10 +27,11 @@ impl CharmiStyle {
     }
 }
 
+#[allow(clippy::op_ref)]
 impl std::ops::Add<crossterm::style::ContentStyle> for CharmiStyle {
     type Output = CharmiStyle;
     fn add(self, rhs: crossterm::style::ContentStyle) -> Self::Output {
-        self + rhs
+        self + &rhs
     }
 }
 
