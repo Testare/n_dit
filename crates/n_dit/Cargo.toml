@@ -22,3 +22,6 @@ workspace-hack.workspace = true
 [dev-dependencies]
 test-log = "0.2.12"
 env_logger = "*"
+
+[lints]
+workspace = true

@@ -1,4 +1,4 @@
-use bevy::{ecs::schedule::{ScheduleBuildSettings, ScheduleLabel}, prelude::*, render::{RenderApp, renderer::{FlushCommands, RenderGraphSystems}}};
+use bevy::{ecs::schedule::{ScheduleBuildSettings, ScheduleLabel}, prelude::*, render::{RenderApp, renderer::{CurrentView, FlushCommands, RenderGraphSystems}}};
 
 use crate::SortedViewChs;
 
@@ -46,18 +46,13 @@ pub enum CoreCharmiSystems {
     PostProcess,
 }
 
-
-#[derive(Resource, Debug, Deref)]
-#[component(immutable)]
-pub struct CurrentViewCh(pub Entity);
-
 fn rsys_camera_ch_driver(world: &mut World) {
     let Some(sorted_views) = world.get_resource::<SortedViewChs>() else {
         log::error!("Charmi main pass unable to run - No SortedViewChs found");
         return;
     };
     for entity in sorted_views.0.clone().into_iter() {
-        world.insert_resource(CurrentViewCh(entity));
+        world.insert_resource(CurrentView(entity));
         world.run_schedule(CoreCharmi);
     }
 }

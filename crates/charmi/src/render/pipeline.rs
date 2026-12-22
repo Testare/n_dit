@@ -10,12 +10,11 @@ use bevy::render::render_resource::{
     AsBindGroup, BindGroupEntries, BindGroupLayoutEntries, ComputePass, ComputePassDescriptor,
     PipelineCache, ShaderStages,
 };
-use bevy::render::renderer::{FlushCommands, RenderContext, RenderDevice};
+use bevy::render::renderer::{FlushCommands, RenderContext, RenderDevice, ViewQuery};
 use bevy::render::{Render, RenderApp, RenderStartup, RenderSystems};
 use bevy::utils::define_atomic_id;
 
 use super::ViewClearPipeline;
-use crate::core_ch::CurrentViewCh;
 use crate::{
     CharmiBindGroupLayouts, CharmiGlobalsBindGroup, CharmiImage, CharmiImageSpriteBuffer, CoreCharmi, CoreCharmiSystems, TransformCh, TransformChOffset, TransformChUniforms, ViewCh, ViewChBindGroup,
 };
@@ -103,9 +102,8 @@ pub struct CharmiPhaseItem {
 }
 
 fn rsys_main_pass_ch(
-    res_current_view: Res<CurrentViewCh>,
     world: &World,
-    views: Query<(&ViewCh, &ViewChBindGroup, &CharmiPhase, Option<&TransformChOffset>)>,
+    viewq: ViewQuery<(Entity, &ViewCh, &ViewChBindGroup, &CharmiPhase, Option<&TransformChOffset>)>,
     mut render_context: RenderContext,
 ) -> Result {
     let globals_bind_group = world.resource::<CharmiGlobalsBindGroup>();
@@ -113,7 +111,7 @@ fn rsys_main_pass_ch(
     let pipeline_cache = world.resource::<PipelineCache>();
     let view_clear_pipeline = world.resource::<ViewClearPipeline>();
     // TODO sort with view
-    let (view, view_bind_group, charmi_phase, transform_ch_offset) = views.get(**res_current_view)?;
+    let (view_id, view, view_bind_group, charmi_phase, transform_ch_offset) = viewq.into_inner();
     let view_offset = transform_ch_offset
         .map(|o| **o)
         .unwrap_or(0);
@@ -153,7 +151,7 @@ fn rsys_main_pass_ch(
             .unwrap_or(0);
         pass.set_bind_group(0, &**view_bind_group, &[view_offset]);
         pass.set_bind_group(1, &globals_bind_group.0, &[sprite_offset]);
-        if let Err(e) = function.draw(world, &mut pass, **res_current_view, charmi_phase_item) {
+        if let Err(e) = function.draw(world, &mut pass, view_id, charmi_phase_item) {
             log::error!("Charmi function error {e:?}");
         }
     }

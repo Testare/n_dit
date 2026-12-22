@@ -26,3 +26,6 @@ features = ["derive"]
 name = "demo"
 path = "examples/charmi_gpu_demo.rs"
 required-features = ["bevy/bevy_log"]
+
+[lints]
+workspace = true
