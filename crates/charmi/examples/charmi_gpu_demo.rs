@@ -104,9 +104,11 @@ fn sys_debug_movement(
 
 fn setup(
     mut commands: Commands,
+    // TODO can we make this not required?
     mut ast_buffers: ResMut<Assets<ShaderBuffer>>,
     mut mat: ResMut<Assets<SegmentedUiMaterialCh>>,
     mut mat_textbox: ResMut<Assets<RainbowTextBoxMaterialCh>>,
+    // TODO Make this added by default
     mut res_default_layer: Res<DefaultRenderLayer>,
 ) {
     let text_buffer = ast_buffers.add(ShaderBuffer::from((*LAZY_TEXT_2).clone()));
