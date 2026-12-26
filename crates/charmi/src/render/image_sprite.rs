@@ -15,10 +15,7 @@ use bevy::render::sync_world::MainEntity;
 use bevy::render::{Render, RenderApp, RenderStartup, RenderSystems};
 
 use crate::{
-    rsys_init_charmi_bind_group_layouts, rsys_init_charmi_functions, CharmiBindGroupLayouts,
-    CharmiFunction, CharmiFunctionError, CharmiFunctionId, CharmiFunctions, CharmiImage,
-    CharmiPhase, CharmiPhaseItem, DefaultRenderLayer, TransformCh, TranslatedRenderLayer, ViewCh,
-    ViewLayers,
+    CharmiBindGroupLayouts, CharmiFunction, CharmiFunctionError, CharmiFunctionId, CharmiFunctions, CharmiImage, CharmiPhase, CharmiPhaseItem, DefaultRenderLayer, FetchPipelineId, TransformCh, TranslatedRenderLayer, ViewCh, ViewLayers, rsys_init_charmi_bind_group_layouts, rsys_init_charmi_functions,
 };
 
 #[derive(Debug)]
@@ -63,6 +60,14 @@ impl Plugin for ImageSpritePlugin {
 #[extract_app(RenderApp)]
 pub struct CharmiImageSprite {
     pub image: CharmiImage,
+}
+
+impl FetchPipelineId for CharmiImageSprite {
+    type Res = DrawImageFunction;
+
+    fn pipeline_id(res: &Self::Res) -> CachedComputePipelineId {
+        res.pipeline
+    }
 }
 
 impl CharmiImageSprite {

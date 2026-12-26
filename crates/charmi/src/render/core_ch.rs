@@ -1,6 +1,6 @@
 use bevy::{ecs::schedule::{ScheduleBuildSettings, ScheduleLabel}, prelude::*, render::{RenderApp, renderer::{CurrentView, FlushCommands, RenderGraphSystems}}};
 
-use crate::SortedViewChs;
+use crate::{BlockedWaiting, SortedViewChs};
 
 #[derive(Debug)]
 pub struct CoreChPlugin;
@@ -52,6 +52,9 @@ fn rsys_camera_ch_driver(world: &mut World) {
         return;
     };
     for entity in sorted_views.0.clone().into_iter() {
+        if world.entity(entity).contains::<BlockedWaiting>() {
+            continue;
+        }
         world.insert_resource(CurrentView(entity));
         world.run_schedule(CoreCharmi);
     }

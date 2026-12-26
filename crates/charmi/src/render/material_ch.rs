@@ -17,9 +17,7 @@ use bevy::render::{Render, RenderApp, RenderStartup, RenderSystems};
 use bevy::shader::ShaderRef;
 
 use crate::{
-    rsys_init_charmi_bind_group_layouts, CharmiBindGroupLayouts, CharmiFunction,
-    CharmiFunctionError, CharmiFunctionId, CharmiFunctions, CharmiPhase, CharmiPhaseItem,
-    DefaultRenderLayer, TransformCh, TranslatedRenderLayer, ViewCh, ViewLayers,
+    CharmiBindGroupLayouts, CharmiFunction, CharmiFunctionError, CharmiFunctionId, CharmiFunctions, CharmiPhase, CharmiPhaseItem, DefaultRenderLayer, FetchPipelineId, TransformCh, TranslatedRenderLayer, ViewCh, ViewLayers, rsys_init_charmi_bind_group_layouts,
 };
 
 // TODO BEFOREMERGE rename to MaterialSpriteCh
@@ -37,6 +35,14 @@ pub struct MaterialChPlugin<M: MaterialCh>(PhantomData<M>);
 impl<M: MaterialCh> Default for MaterialChPlugin<M> {
     fn default() -> Self {
         MaterialChPlugin(PhantomData::<M>)
+    }
+}
+
+impl <M: MaterialCh> FetchPipelineId for M {
+    type Res = MaterialChPipeline<M>;
+
+    fn pipeline_id(res: &Self::Res) -> CachedComputePipelineId {
+        res.pipeline
     }
 }
 

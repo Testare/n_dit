@@ -1,7 +1,7 @@
 use std::{num::NonZero, sync::{LazyLock, mpsc}, time::Duration};
 
 use bevy::{app::ScheduleRunnerPlugin, prelude::*, render::{gpu_readback::{Readback, ReadbackComplete}, render_resource::AsBindGroup, storage::ShaderBuffer}, shader::ShaderRef};
-use charmi::{CharCell, CharmiImage, CharmiImageSprite, CharmiRenderPlugin, MainView, MaterialCh, MaterialChPlugin, TransformCh, ViewCh};
+use charmi::{CharCell, CharmiImage, CharmiImageSprite, CharmiRenderPlugin, MainView, MaterialCh, MaterialChPlugin, TransformCh, ViewCh, WaitForPipelines};
 
 
 static EXPECTED: LazyLock<CharmiImage> = LazyLock::new(|| 
@@ -43,6 +43,10 @@ fn golden_output() {
         ))
         .add_systems(Startup, sys_golden_output_setup);
 
+    // Removing this causes shader issues allocation issues
+    let min_time = std::thread::spawn(|| {
+        std::thread::sleep(Duration::from_millis(1500));
+    });
     app.run();
     let image_result: CharmiImage = match rx.recv_timeout(Duration::from_secs(10)) {
         Err(timeout_err) => panic!("Timeout error: {timeout_err:?}"),
@@ -50,9 +54,9 @@ fn golden_output() {
     };
     // Write out ansi
     let _ = image_result.write_out_ansi(std::io::stdout(), None);
-    std::thread::sleep(Duration::from_secs(2));
     assert_eq!(*EXPECTED, image_result);
     println!("\n\n\n\n\nhey\n");
+    let _ = min_time.join();
 }
 
 fn sys_golden_output_setup(
@@ -82,6 +86,9 @@ fn sys_golden_output_setup(
         .spawn((
             MainView,
             Readback::buffer(main_view.buffer().clone()),
+            WaitForPipelines::new()
+                .wait_for::<CharmiImageSprite>()
+                .wait_for::<RainbowTextBoxMaterialCh>(),
             main_view,
             TransformCh {
                 scale: main_view_size,

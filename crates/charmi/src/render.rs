@@ -6,6 +6,7 @@ pub mod shaders;
 pub mod transform;
 pub mod view;
 pub mod core_ch;
+pub mod wait_for_pipeline;
 
 use std::fmt::Debug;
 
@@ -30,6 +31,7 @@ pub use self::shaders::*;
 pub use self::transform::*;
 pub use self::view::*;
 pub use self::core_ch::*;
+pub use self::wait_for_pipeline::*;
 
 #[derive(Debug)]
 pub struct CharmiRenderPlugin;
@@ -67,6 +69,7 @@ impl Plugin for CharmiRenderPlugin {
             self::image_sprite::ImageSpritePlugin,
             self::transform::CharmiTransformPlugin,
             self::pipeline::CharmiRenderPipelinePlugin,
+            self::wait_for_pipeline::plugin_wait_for_piplines,
         ));
         shaders::load_shaders(app);
     }
